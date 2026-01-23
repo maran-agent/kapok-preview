@@ -1,23 +1,35 @@
 import { defineConfig } from 'vite'
-import { devtools } from '@tanstack/devtools-vite'
-import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import viteReact from '@vitejs/plugin-react'
 import viteTsConfigPaths from 'vite-tsconfig-paths'
 import tailwindcss from '@tailwindcss/vite'
-import { nitro } from 'nitro/vite'
 
 const config = defineConfig({
   plugins: [
-    devtools(),
-    nitro(),
-    // this is the plugin that enables path aliases
+    viteReact(),
     viteTsConfigPaths({
       projects: ['./tsconfig.json'],
     }),
     tailwindcss(),
-    tanstackStart(),
-    viteReact(),
   ],
+  // Configure for Tauri
+  clearScreen: false,
+  server: {
+    port: 3000,
+    strictPort: true,
+    watch: {
+      // Tell Vite to ignore watching `src-tauri`
+      ignored: ['**/src-tauri/**'],
+    },
+  },
+  // Externalize better-sqlite3 for Tauri (it will be loaded at runtime)
+  optimizeDeps: {
+    exclude: ['better-sqlite3'],
+  },
+  build: {
+    outDir: 'dist',
+    minify: 'esbuild',
+    chunkSizeWarningLimit: 1000,
+  },
 })
 
 export default config

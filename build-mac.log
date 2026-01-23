@@ -1,0 +1,560 @@
+🍎 Generando instaladores para Mac...
+📦 Verificando toolchains de Rust...
+🏗️  Construyendo frontend...
+
+> kapok-preview@ build /Users/maran/Documents/developer/kapok-preview
+> vite build
+
+vite v7.3.1 building client environment for production...
+transforming...
+[plugin vite:resolve] Module "path" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/bcrypt@6.0.0/node_modules/bcrypt/bcrypt.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "crypto" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/bcrypt@6.0.0/node_modules/bcrypt/bcrypt.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "crypto" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/jsonwebtoken@9.0.3/node_modules/jsonwebtoken/verify.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "crypto" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/jsonwebtoken@9.0.3/node_modules/jsonwebtoken/sign.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "fs" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/node-gyp-build@4.8.4/node_modules/node-gyp-build/node-gyp-build.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "path" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/node-gyp-build@4.8.4/node_modules/node-gyp-build/node-gyp-build.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "os" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/node-gyp-build@4.8.4/node_modules/node-gyp-build/node-gyp-build.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "stream" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/jws@4.0.1/node_modules/jws/lib/sign-stream.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "util" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/jws@4.0.1/node_modules/jws/lib/sign-stream.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "stream" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/jws@4.0.1/node_modules/jws/lib/verify-stream.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "util" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/jws@4.0.1/node_modules/jws/lib/verify-stream.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "crypto" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/jwa@2.0.1/node_modules/jwa/index.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "util" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/jwa@2.0.1/node_modules/jwa/index.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "stream" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/jws@4.0.1/node_modules/jws/lib/data-stream.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "util" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/jws@4.0.1/node_modules/jws/lib/data-stream.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+✓ 1653 modules transformed.
+rendering chunks...
+[plugin vite:reporter] 
+(!) /Users/maran/Documents/developer/kapok-preview/src/lib/database.ts is dynamically imported by /Users/maran/Documents/developer/kapok-preview/src/services/sessions.ts but also statically imported by /Users/maran/Documents/developer/kapok-preview/src/components/auth/login-form.tsx, /Users/maran/Documents/developer/kapok-preview/src/hooks/use-branch-user-query.ts, /Users/maran/Documents/developer/kapok-preview/src/lib/db/client-actions.ts, /Users/maran/Documents/developer/kapok-preview/src/lib/db/client.ts, /Users/maran/Documents/developer/kapok-preview/src/services/auth-actions.ts, /Users/maran/Documents/developer/kapok-preview/src/services/branch-actions.ts, /Users/maran/Documents/developer/kapok-preview/src/services/business-actions.ts, /Users/maran/Documents/developer/kapok-preview/src/services/presentation-actions.ts, /Users/maran/Documents/developer/kapok-preview/src/services/product-actions.ts, /Users/maran/Documents/developer/kapok-preview/src/services/purchase-actions.ts, /Users/maran/Documents/developer/kapok-preview/src/services/sales.ts, /Users/maran/Documents/developer/kapok-preview/src/services/sessions.ts, /Users/maran/Documents/developer/kapok-preview/src/services/supplier-actions.ts, dynamic import will not move module into another chunk.
+
+[plugin vite:reporter] 
+(!) /Users/maran/Documents/developer/kapok-preview/src/services/auth-actions.ts is dynamically imported by /Users/maran/Documents/developer/kapok-preview/src/hooks/use-auth.ts but also statically imported by /Users/maran/Documents/developer/kapok-preview/src/App.tsx, /Users/maran/Documents/developer/kapok-preview/src/components/auth/login-form.tsx, /Users/maran/Documents/developer/kapok-preview/src/pages/login.tsx, /Users/maran/Documents/developer/kapok-preview/src/pages/signup.tsx, /Users/maran/Documents/developer/kapok-preview/src/services/index.ts, dynamic import will not move module into another chunk.
+
+[plugin vite:reporter] 
+(!) /Users/maran/Documents/developer/kapok-preview/src/lib/db/auth.ts is dynamically imported by /Users/maran/Documents/developer/kapok-preview/src/services/dashboard-actions.ts, /Users/maran/Documents/developer/kapok-preview/src/services/user-actions.ts, /Users/maran/Documents/developer/kapok-preview/src/services/user-actions.ts but also statically imported by /Users/maran/Documents/developer/kapok-preview/src/lib/session.ts, /Users/maran/Documents/developer/kapok-preview/src/services/auth.ts, dynamic import will not move module into another chunk.
+
+[plugin vite:reporter] 
+(!) /Users/maran/Documents/developer/kapok-preview/src/services/sessions.ts is dynamically imported by /Users/maran/Documents/developer/kapok-preview/src/services/auth.ts, /Users/maran/Documents/developer/kapok-preview/src/services/auth.ts, /Users/maran/Documents/developer/kapok-preview/src/services/sales.ts but also statically imported by /Users/maran/Documents/developer/kapok-preview/src/components/session/session-guard.tsx, /Users/maran/Documents/developer/kapok-preview/src/hooks/use-session-sales-query.ts, dynamic import will not move module into another chunk.
+
+computing gzip size...
+dist/index.html                                                      0.46 kB │ gzip:   0.30 kB
+dist/assets/public-sans-vietnamese-wght-normal-CtlIRbEm.woff2        7.72 kB
+dist/assets/public-sans-latin-ext-wght-normal-MQgHevqp.woff2        18.47 kB
+dist/assets/public-sans-latin-wght-normal-DdeTHZLK.woff2            26.83 kB
+dist/assets/index-DlTwwDuX.css                                     124.89 kB │ gzip:  19.43 kB
+dist/assets/___vite-browser-external_commonjs-proxy-CYHiEiD1.js      0.18 kB │ gzip:   0.17 kB
+dist/assets/bcrypt-CwoeakuI.js                                       7.70 kB │ gzip:   2.77 kB
+dist/assets/purify.es-Bzr520pe.js                                   22.45 kB │ gzip:   8.59 kB
+dist/assets/index-uibyv3wc.js                                       80.09 kB │ gzip:  25.71 kB
+dist/assets/index.es-V8coOPDZ.js                                   158.58 kB │ gzip:  52.81 kB
+dist/assets/html2canvas.esm-DXEQVQnt.js                            201.04 kB │ gzip:  47.07 kB
+dist/assets/xlsx-CNerDvZX.js                                       429.19 kB │ gzip: 141.77 kB
+dist/assets/index-DEBVIge1.js                                    2,115.07 kB │ gzip: 496.92 kB
+
+(!) Some chunks are larger than 1000 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 3.26s
+🔨 Generando instalador para Apple Silicon (M1/M2/M3)...
+
+> kapok-preview@ tauri:build /Users/maran/Documents/developer/kapok-preview
+> tauri build -- --target aarch64-apple-darwin
+
+        Info Looking up installed tauri packages to check mismatched versions...
+     Running beforeBuildCommand `pnpm build`
+
+> kapok-preview@ build /Users/maran/Documents/developer/kapok-preview
+> vite build
+
+vite v7.3.1 building client environment for production...
+transforming...
+[plugin vite:resolve] Module "path" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/bcrypt@6.0.0/node_modules/bcrypt/bcrypt.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "crypto" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/bcrypt@6.0.0/node_modules/bcrypt/bcrypt.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "crypto" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/jsonwebtoken@9.0.3/node_modules/jsonwebtoken/verify.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "crypto" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/jsonwebtoken@9.0.3/node_modules/jsonwebtoken/sign.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "fs" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/node-gyp-build@4.8.4/node_modules/node-gyp-build/node-gyp-build.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "path" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/node-gyp-build@4.8.4/node_modules/node-gyp-build/node-gyp-build.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "os" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/node-gyp-build@4.8.4/node_modules/node-gyp-build/node-gyp-build.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "stream" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/jws@4.0.1/node_modules/jws/lib/sign-stream.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "util" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/jws@4.0.1/node_modules/jws/lib/sign-stream.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "stream" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/jws@4.0.1/node_modules/jws/lib/verify-stream.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "util" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/jws@4.0.1/node_modules/jws/lib/verify-stream.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "stream" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/jws@4.0.1/node_modules/jws/lib/data-stream.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "util" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/jws@4.0.1/node_modules/jws/lib/data-stream.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "crypto" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/jwa@2.0.1/node_modules/jwa/index.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "util" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/jwa@2.0.1/node_modules/jwa/index.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+✓ 1653 modules transformed.
+rendering chunks...
+[plugin vite:reporter] 
+(!) /Users/maran/Documents/developer/kapok-preview/src/lib/database.ts is dynamically imported by /Users/maran/Documents/developer/kapok-preview/src/services/sessions.ts but also statically imported by /Users/maran/Documents/developer/kapok-preview/src/components/auth/login-form.tsx, /Users/maran/Documents/developer/kapok-preview/src/hooks/use-branch-user-query.ts, /Users/maran/Documents/developer/kapok-preview/src/lib/db/client-actions.ts, /Users/maran/Documents/developer/kapok-preview/src/lib/db/client.ts, /Users/maran/Documents/developer/kapok-preview/src/services/auth-actions.ts, /Users/maran/Documents/developer/kapok-preview/src/services/branch-actions.ts, /Users/maran/Documents/developer/kapok-preview/src/services/business-actions.ts, /Users/maran/Documents/developer/kapok-preview/src/services/presentation-actions.ts, /Users/maran/Documents/developer/kapok-preview/src/services/product-actions.ts, /Users/maran/Documents/developer/kapok-preview/src/services/purchase-actions.ts, /Users/maran/Documents/developer/kapok-preview/src/services/sales.ts, /Users/maran/Documents/developer/kapok-preview/src/services/sessions.ts, /Users/maran/Documents/developer/kapok-preview/src/services/supplier-actions.ts, dynamic import will not move module into another chunk.
+
+[plugin vite:reporter] 
+(!) /Users/maran/Documents/developer/kapok-preview/src/services/auth-actions.ts is dynamically imported by /Users/maran/Documents/developer/kapok-preview/src/hooks/use-auth.ts but also statically imported by /Users/maran/Documents/developer/kapok-preview/src/App.tsx, /Users/maran/Documents/developer/kapok-preview/src/components/auth/login-form.tsx, /Users/maran/Documents/developer/kapok-preview/src/pages/login.tsx, /Users/maran/Documents/developer/kapok-preview/src/pages/signup.tsx, /Users/maran/Documents/developer/kapok-preview/src/services/index.ts, dynamic import will not move module into another chunk.
+
+[plugin vite:reporter] 
+(!) /Users/maran/Documents/developer/kapok-preview/src/lib/db/auth.ts is dynamically imported by /Users/maran/Documents/developer/kapok-preview/src/services/dashboard-actions.ts, /Users/maran/Documents/developer/kapok-preview/src/services/user-actions.ts, /Users/maran/Documents/developer/kapok-preview/src/services/user-actions.ts but also statically imported by /Users/maran/Documents/developer/kapok-preview/src/lib/session.ts, /Users/maran/Documents/developer/kapok-preview/src/services/auth.ts, dynamic import will not move module into another chunk.
+
+[plugin vite:reporter] 
+(!) /Users/maran/Documents/developer/kapok-preview/src/services/sessions.ts is dynamically imported by /Users/maran/Documents/developer/kapok-preview/src/services/auth.ts, /Users/maran/Documents/developer/kapok-preview/src/services/auth.ts, /Users/maran/Documents/developer/kapok-preview/src/services/sales.ts but also statically imported by /Users/maran/Documents/developer/kapok-preview/src/components/session/session-guard.tsx, /Users/maran/Documents/developer/kapok-preview/src/hooks/use-session-sales-query.ts, dynamic import will not move module into another chunk.
+
+computing gzip size...
+dist/index.html                                                      0.46 kB │ gzip:   0.30 kB
+dist/assets/public-sans-vietnamese-wght-normal-CtlIRbEm.woff2        7.72 kB
+dist/assets/public-sans-latin-ext-wght-normal-MQgHevqp.woff2        18.47 kB
+dist/assets/public-sans-latin-wght-normal-DdeTHZLK.woff2            26.83 kB
+dist/assets/index-DlTwwDuX.css                                     124.89 kB │ gzip:  19.43 kB
+dist/assets/___vite-browser-external_commonjs-proxy-CYHiEiD1.js      0.18 kB │ gzip:   0.17 kB
+dist/assets/bcrypt-CwoeakuI.js                                       7.70 kB │ gzip:   2.77 kB
+dist/assets/purify.es-Bzr520pe.js                                   22.45 kB │ gzip:   8.59 kB
+dist/assets/index-uibyv3wc.js                                       80.09 kB │ gzip:  25.71 kB
+dist/assets/index.es-V8coOPDZ.js                                   158.58 kB │ gzip:  52.81 kB
+dist/assets/html2canvas.esm-DXEQVQnt.js                            201.04 kB │ gzip:  47.07 kB
+dist/assets/xlsx-CNerDvZX.js                                       429.19 kB │ gzip: 141.77 kB
+dist/assets/index-DEBVIge1.js                                    2,115.07 kB │ gzip: 496.92 kB
+
+(!) Some chunks are larger than 1000 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 3.20s
+   Compiling serde_core v1.0.228
+   Compiling libc v0.2.180
+   Compiling objc2-exception-helper v0.1.1
+   Compiling objc2-encode v4.1.0
+   Compiling zerofrom v0.1.6
+   Compiling stable_deref_trait v1.2.1
+   Compiling cfg-if v1.0.4
+   Compiling serde v1.0.228
+   Compiling writeable v0.6.2
+   Compiling memchr v2.7.6
+   Compiling litemap v0.8.1
+   Compiling itoa v1.0.17
+   Compiling yoke v0.8.1
+   Compiling zerovec v0.11.5
+   Compiling zerotrie v0.2.3
+   Compiling icu_normalizer_data v2.1.1
+   Compiling icu_properties_data v2.1.2
+   Compiling smallvec v1.15.1
+   Compiling zmij v1.0.16
+   Compiling percent-encoding v2.3.2
+   Compiling tinystr v0.8.2
+   Compiling potential_utf v0.1.4
+   Compiling utf8_iter v1.0.4
+   Compiling form_urlencoded v1.2.2
+   Compiling icu_locale_core v2.1.1
+   Compiling icu_collections v2.1.1
+   Compiling serde_json v1.0.149
+   Compiling getrandom v0.3.4
+   Compiling powerfmt v0.2.0
+   Compiling objc2 v0.6.3
+   Compiling once_cell v1.21.3
+   Compiling byteorder v1.5.0
+   Compiling core-foundation-sys v0.8.7
+   Compiling deranged v0.5.5
+   Compiling icu_provider v2.1.1
+   Compiling num_threads v0.1.7
+   Compiling aho-corasick v1.1.4
+   Compiling thiserror v2.0.18
+   Compiling icu_normalizer v2.1.1
+   Compiling icu_properties v2.1.2
+   Compiling bitflags v2.10.0
+   Compiling typeid v1.0.3
+   Compiling idna_adapter v1.2.1
+   Compiling idna v1.1.0
+   Compiling bytes v1.11.0
+   Compiling url v2.5.8
+   Compiling alloc-no-stdlib v2.0.4
+   Compiling time-core v0.1.7
+   Compiling unic-char-range v0.9.0
+   Compiling value-bag v1.12.0
+   Compiling regex-syntax v0.8.8
+   Compiling num-conv v0.1.0
+   Compiling unic-common v0.9.0
+   Compiling time v0.3.45
+   Compiling unic-ucd-version v0.9.0
+   Compiling log v0.4.29
+   Compiling unic-char-property v0.9.0
+   Compiling crossbeam-utils v0.8.21
+   Compiling alloc-stdlib v0.2.2
+   Compiling objc2-core-foundation v0.3.2
+   Compiling block2 v0.6.2
+   Compiling dpi v0.1.2
+   Compiling uuid v1.19.0
+   Compiling typenum v1.19.0
+   Compiling erased-serde v0.4.9
+   Compiling thiserror v1.0.69
+   Compiling simd-adler32 v0.3.8
+   Compiling fnv v1.0.7
+   Compiling siphasher v1.0.1
+   Compiling raw-window-handle v0.6.2
+   Compiling objc2-foundation v0.3.2
+   Compiling objc2-core-text v0.3.2
+   Compiling objc2-core-video v0.3.2
+   Compiling objc2-core-graphics v0.3.2
+   Compiling winnow v0.7.14
+   Compiling regex-automata v0.4.13
+   Compiling phf_shared v0.11.3
+   Compiling objc2-security v0.3.2
+   Compiling cfb v0.7.3
+   Compiling cookie v0.18.1
+   Compiling objc2-javascript-core v0.3.2
+   Compiling brotli-decompressor v5.0.0
+   Compiling unic-ucd-ident v0.9.0
+   Compiling jsonptr v0.6.3
+   Compiling http v1.4.0
+   Compiling toml_datetime v0.7.5+spec-1.1.0
+   Compiling toml_parser v1.0.6+spec-1.1.0
+   Compiling serde_spanned v1.0.4
+   Compiling core-foundation v0.10.1
+   Compiling crc32fast v1.5.0
+   Compiling generic-array v0.14.7
+   Compiling anyhow v1.0.100
+   Compiling regex v1.12.2
+   Compiling option-ext v0.2.0
+   Compiling adler2 v2.0.1
+   Compiling foreign-types-shared v0.3.1
+   Compiling toml_writer v1.0.6+spec-1.1.0
+   Compiling same-file v1.0.6
+   Compiling urlpattern v0.3.0
+   Compiling toml v0.9.11+spec-1.1.0
+   Compiling walkdir v2.5.0
+   Compiling foreign-types v0.5.0
+   Compiling miniz_oxide v0.8.9
+   Compiling dirs-sys v0.5.0
+   Compiling num-traits v0.2.19
+   Compiling core-graphics-types v0.2.0
+   Compiling brotli v8.0.2
+   Compiling json-patch v3.0.1
+   Compiling crossbeam-channel v0.5.15
+   Compiling infer v0.19.0
+   Compiling serde-untagged v0.1.9
+   Compiling phf v0.11.3
+   Compiling serde_with v3.16.1
+   Compiling zerocopy v0.8.33
+   Compiling glob v0.3.3
+   Compiling semver v1.0.27
+   Compiling dunce v1.0.5
+   Compiling tauri-runtime v2.9.2
+   Compiling wry v0.53.5
+   Compiling ahash v0.8.12
+   Compiling tauri v2.9.5
+   Compiling core-graphics v0.24.0
+   Compiling flate2 v1.1.8
+   Compiling dirs v6.0.0
+   Compiling fdeflate v0.3.7
+   Compiling tauri-utils v2.8.1
+   Compiling dispatch v0.2.0
+   Compiling lazy_static v1.5.0
+   Compiling equivalent v1.0.2
+   Compiling base64 v0.22.1
+   Compiling bitflags v1.3.2
+   Compiling hashbrown v0.16.1
+   Compiling scopeguard v1.2.0
+   Compiling unicode-segmentation v1.12.0
+   Compiling rust_decimal v1.40.0
+   Compiling png v0.17.16
+   Compiling tauri-runtime-wry v2.9.3
+   Compiling keyboard-types v0.7.0
+   Compiling indexmap v2.13.0
+   Compiling inout v0.1.4
+   Compiling crypto-common v0.1.7
+   Compiling quick-xml v0.38.4
+   Compiling pin-project-lite v0.2.16
+   Compiling arrayvec v0.7.6
+   Compiling tokio v1.49.0
+   Compiling plist v1.8.0
+   Compiling cipher v0.4.4
+   Compiling serialize-to-javascript v0.1.2
+   Compiling tauri-plugin-log v2.8.0
+   Compiling libsqlite3-sys v0.28.0
+   Compiling hashbrown v0.14.5
+   Compiling utf8-width v0.1.8
+   Compiling mime v0.3.17
+   Compiling heck v0.5.0
+   Compiling embed_plist v1.2.2
+   Compiling byte-unit v5.2.0
+   Compiling blowfish v0.9.1
+   Compiling fern v0.7.1
+   Compiling iana-time-zone v0.1.64
+   Compiling getrandom v0.2.17
+   Compiling hashlink v0.9.1
+   Compiling subtle v2.6.1
+   Compiling fallible-streaming-iterator v0.1.9
+   Compiling fallible-iterator v0.3.0
+   Compiling zeroize v1.8.2
+   Compiling chrono v0.4.43
+   Compiling bcrypt v0.15.1
+   Compiling app v0.1.0 (/Users/maran/Documents/developer/kapok-preview/src-tauri)
+   Compiling objc2-cloud-kit v0.3.2
+   Compiling objc2-core-image v0.3.2
+   Compiling objc2-quartz-core v0.3.2
+   Compiling objc2-core-data v0.3.2
+   Compiling objc2-app-kit v0.3.2
+   Compiling objc2-web-kit v0.3.2
+   Compiling tao v0.34.5
+   Compiling muda v0.17.1
+   Compiling window-vibrancy v0.6.0
+   Compiling rusqlite v0.31.0
+    Finished `release` profile [optimized] target(s) in 50.09s
+       Built application at: /Users/maran/Documents/developer/kapok-preview/src-tauri/target/release/app
+    Bundling kapok-preview.app (/Users/maran/Documents/developer/kapok-preview/src-tauri/target/release/bundle/macos/kapok-preview.app)
+    Bundling kapok-preview_0.1.0_aarch64.dmg (/Users/maran/Documents/developer/kapok-preview/src-tauri/target/release/bundle/dmg/kapok-preview_0.1.0_aarch64.dmg)
+     Running bundle_dmg.sh
+    Finished 2 bundles at:
+        /Users/maran/Documents/developer/kapok-preview/src-tauri/target/release/bundle/macos/kapok-preview.app
+        /Users/maran/Documents/developer/kapok-preview/src-tauri/target/release/bundle/dmg/kapok-preview_0.1.0_aarch64.dmg
+
+🔨 Generando instalador para Intel...
+
+> kapok-preview@ tauri:build /Users/maran/Documents/developer/kapok-preview
+> tauri build -- --target x86_64-apple-darwin
+
+        Info Looking up installed tauri packages to check mismatched versions...
+     Running beforeBuildCommand `pnpm build`
+
+> kapok-preview@ build /Users/maran/Documents/developer/kapok-preview
+> vite build
+
+vite v7.3.1 building client environment for production...
+transforming...
+[plugin vite:resolve] Module "path" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/bcrypt@6.0.0/node_modules/bcrypt/bcrypt.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "crypto" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/bcrypt@6.0.0/node_modules/bcrypt/bcrypt.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "crypto" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/jsonwebtoken@9.0.3/node_modules/jsonwebtoken/verify.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "crypto" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/jsonwebtoken@9.0.3/node_modules/jsonwebtoken/sign.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "fs" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/node-gyp-build@4.8.4/node_modules/node-gyp-build/node-gyp-build.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "path" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/node-gyp-build@4.8.4/node_modules/node-gyp-build/node-gyp-build.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "os" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/node-gyp-build@4.8.4/node_modules/node-gyp-build/node-gyp-build.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "stream" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/jws@4.0.1/node_modules/jws/lib/sign-stream.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "util" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/jws@4.0.1/node_modules/jws/lib/sign-stream.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "stream" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/jws@4.0.1/node_modules/jws/lib/verify-stream.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "util" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/jws@4.0.1/node_modules/jws/lib/verify-stream.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "stream" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/jws@4.0.1/node_modules/jws/lib/data-stream.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "util" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/jws@4.0.1/node_modules/jws/lib/data-stream.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "crypto" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/jwa@2.0.1/node_modules/jwa/index.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "util" has been externalized for browser compatibility, imported by "/Users/maran/Documents/developer/kapok-preview/node_modules/.pnpm/jwa@2.0.1/node_modules/jwa/index.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+✓ 1653 modules transformed.
+rendering chunks...
+[plugin vite:reporter] 
+(!) /Users/maran/Documents/developer/kapok-preview/src/lib/database.ts is dynamically imported by /Users/maran/Documents/developer/kapok-preview/src/services/sessions.ts but also statically imported by /Users/maran/Documents/developer/kapok-preview/src/components/auth/login-form.tsx, /Users/maran/Documents/developer/kapok-preview/src/hooks/use-branch-user-query.ts, /Users/maran/Documents/developer/kapok-preview/src/lib/db/client-actions.ts, /Users/maran/Documents/developer/kapok-preview/src/lib/db/client.ts, /Users/maran/Documents/developer/kapok-preview/src/services/auth-actions.ts, /Users/maran/Documents/developer/kapok-preview/src/services/branch-actions.ts, /Users/maran/Documents/developer/kapok-preview/src/services/business-actions.ts, /Users/maran/Documents/developer/kapok-preview/src/services/presentation-actions.ts, /Users/maran/Documents/developer/kapok-preview/src/services/product-actions.ts, /Users/maran/Documents/developer/kapok-preview/src/services/purchase-actions.ts, /Users/maran/Documents/developer/kapok-preview/src/services/sales.ts, /Users/maran/Documents/developer/kapok-preview/src/services/sessions.ts, /Users/maran/Documents/developer/kapok-preview/src/services/supplier-actions.ts, dynamic import will not move module into another chunk.
+
+[plugin vite:reporter] 
+(!) /Users/maran/Documents/developer/kapok-preview/src/services/auth-actions.ts is dynamically imported by /Users/maran/Documents/developer/kapok-preview/src/hooks/use-auth.ts but also statically imported by /Users/maran/Documents/developer/kapok-preview/src/App.tsx, /Users/maran/Documents/developer/kapok-preview/src/components/auth/login-form.tsx, /Users/maran/Documents/developer/kapok-preview/src/pages/login.tsx, /Users/maran/Documents/developer/kapok-preview/src/pages/signup.tsx, /Users/maran/Documents/developer/kapok-preview/src/services/index.ts, dynamic import will not move module into another chunk.
+
+[plugin vite:reporter] 
+(!) /Users/maran/Documents/developer/kapok-preview/src/lib/db/auth.ts is dynamically imported by /Users/maran/Documents/developer/kapok-preview/src/services/dashboard-actions.ts, /Users/maran/Documents/developer/kapok-preview/src/services/user-actions.ts, /Users/maran/Documents/developer/kapok-preview/src/services/user-actions.ts but also statically imported by /Users/maran/Documents/developer/kapok-preview/src/lib/session.ts, /Users/maran/Documents/developer/kapok-preview/src/services/auth.ts, dynamic import will not move module into another chunk.
+
+[plugin vite:reporter] 
+(!) /Users/maran/Documents/developer/kapok-preview/src/services/sessions.ts is dynamically imported by /Users/maran/Documents/developer/kapok-preview/src/services/auth.ts, /Users/maran/Documents/developer/kapok-preview/src/services/auth.ts, /Users/maran/Documents/developer/kapok-preview/src/services/sales.ts but also statically imported by /Users/maran/Documents/developer/kapok-preview/src/components/session/session-guard.tsx, /Users/maran/Documents/developer/kapok-preview/src/hooks/use-session-sales-query.ts, dynamic import will not move module into another chunk.
+
+computing gzip size...
+dist/index.html                                                      0.46 kB │ gzip:   0.30 kB
+dist/assets/public-sans-vietnamese-wght-normal-CtlIRbEm.woff2        7.72 kB
+dist/assets/public-sans-latin-ext-wght-normal-MQgHevqp.woff2        18.47 kB
+dist/assets/public-sans-latin-wght-normal-DdeTHZLK.woff2            26.83 kB
+dist/assets/index-DlTwwDuX.css                                     124.89 kB │ gzip:  19.43 kB
+dist/assets/___vite-browser-external_commonjs-proxy-CYHiEiD1.js      0.18 kB │ gzip:   0.17 kB
+dist/assets/bcrypt-CwoeakuI.js                                       7.70 kB │ gzip:   2.77 kB
+dist/assets/purify.es-Bzr520pe.js                                   22.45 kB │ gzip:   8.59 kB
+dist/assets/index-uibyv3wc.js                                       80.09 kB │ gzip:  25.71 kB
+dist/assets/index.es-V8coOPDZ.js                                   158.58 kB │ gzip:  52.81 kB
+dist/assets/html2canvas.esm-DXEQVQnt.js                            201.04 kB │ gzip:  47.07 kB
+dist/assets/xlsx-CNerDvZX.js                                       429.19 kB │ gzip: 141.77 kB
+dist/assets/index-DEBVIge1.js                                    2,115.07 kB │ gzip: 496.92 kB
+
+(!) Some chunks are larger than 1000 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 3.24s
+   Compiling serde_core v1.0.228
+   Compiling libc v0.2.180
+   Compiling objc2-exception-helper v0.1.1
+   Compiling objc2-encode v4.1.0
+   Compiling zerofrom v0.1.6
+   Compiling stable_deref_trait v1.2.1
+   Compiling cfg-if v1.0.4
+   Compiling serde v1.0.228
+   Compiling litemap v0.8.1
+   Compiling memchr v2.7.6
+   Compiling writeable v0.6.2
+   Compiling itoa v1.0.17
+   Compiling yoke v0.8.1
+   Compiling icu_properties_data v2.1.2
+   Compiling zerovec v0.11.5
+   Compiling zerotrie v0.2.3
+   Compiling icu_normalizer_data v2.1.1
+   Compiling smallvec v1.15.1
+   Compiling tinystr v0.8.2
+   Compiling potential_utf v0.1.4
+   Compiling zmij v1.0.16
+   Compiling icu_locale_core v2.1.1
+   Compiling icu_collections v2.1.1
+   Compiling objc2 v0.6.3
+   Compiling percent-encoding v2.3.2
+   Compiling utf8_iter v1.0.4
+   Compiling serde_json v1.0.149
+   Compiling form_urlencoded v1.2.2
+   Compiling getrandom v0.3.4
+   Compiling core-foundation-sys v0.8.7
+   Compiling once_cell v1.21.3
+   Compiling icu_provider v2.1.1
+   Compiling powerfmt v0.2.0
+   Compiling byteorder v1.5.0
+   Compiling num_threads v0.1.7
+   Compiling deranged v0.5.5
+   Compiling aho-corasick v1.1.4
+   Compiling icu_properties v2.1.2
+   Compiling icu_normalizer v2.1.1
+   Compiling thiserror v2.0.18
+   Compiling bitflags v2.10.0
+   Compiling idna_adapter v1.2.1
+   Compiling idna v1.1.0
+   Compiling typeid v1.0.3
+   Compiling value-bag v1.12.0
+   Compiling unic-common v0.9.0
+   Compiling regex-syntax v0.8.8
+   Compiling objc2-core-foundation v0.3.2
+   Compiling block2 v0.6.2
+   Compiling url v2.5.8
+   Compiling unic-char-range v0.9.0
+   Compiling bytes v1.11.0
+   Compiling num-conv v0.1.0
+   Compiling time-core v0.1.7
+   Compiling alloc-no-stdlib v2.0.4
+   Compiling time v0.3.45
+   Compiling alloc-stdlib v0.2.2
+   Compiling crossbeam-utils v0.8.21
+   Compiling unic-char-property v0.9.0
+   Compiling log v0.4.29
+   Compiling unic-ucd-version v0.9.0
+   Compiling dpi v0.1.2
+   Compiling uuid v1.19.0
+   Compiling typenum v1.19.0
+   Compiling objc2-foundation v0.3.2
+   Compiling objc2-core-video v0.3.2
+   Compiling objc2-core-graphics v0.3.2
+   Compiling objc2-core-text v0.3.2
+   Compiling erased-serde v0.4.9
+   Compiling thiserror v1.0.69
+   Compiling regex-automata v0.4.13
+   Compiling siphasher v1.0.1
+   Compiling winnow v0.7.14
+   Compiling fnv v1.0.7
+   Compiling raw-window-handle v0.6.2
+   Compiling simd-adler32 v0.3.8
+   Compiling cfb v0.7.3
+   Compiling phf_shared v0.11.3
+   Compiling cookie v0.18.1
+   Compiling objc2-security v0.3.2
+   Compiling unic-ucd-ident v0.9.0
+   Compiling http v1.4.0
+   Compiling brotli-decompressor v5.0.0
+   Compiling jsonptr v0.6.3
+   Compiling toml_parser v1.0.6+spec-1.1.0
+   Compiling objc2-javascript-core v0.3.2
+   Compiling serde_spanned v1.0.4
+   Compiling toml_datetime v0.7.5+spec-1.1.0
+   Compiling core-foundation v0.10.1
+   Compiling regex v1.12.2
+   Compiling crc32fast v1.5.0
+   Compiling generic-array v0.14.7
+   Compiling anyhow v1.0.100
+   Compiling toml_writer v1.0.6+spec-1.1.0
+   Compiling adler2 v2.0.1
+   Compiling option-ext v0.2.0
+   Compiling same-file v1.0.6
+   Compiling foreign-types-shared v0.3.1
+   Compiling dirs-sys v0.5.0
+   Compiling foreign-types v0.5.0
+   Compiling walkdir v2.5.0
+   Compiling miniz_oxide v0.8.9
+   Compiling toml v0.9.11+spec-1.1.0
+   Compiling num-traits v0.2.19
+   Compiling urlpattern v0.3.0
+   Compiling core-graphics-types v0.2.0
+   Compiling brotli v8.0.2
+   Compiling json-patch v3.0.1
+   Compiling crossbeam-channel v0.5.15
+   Compiling serde-untagged v0.1.9
+   Compiling infer v0.19.0
+   Compiling phf v0.11.3
+   Compiling serde_with v3.16.1
+   Compiling zerocopy v0.8.33
+   Compiling dunce v1.0.5
+   Compiling semver v1.0.27
+   Compiling glob v0.3.3
+   Compiling tauri-runtime v2.9.2
+   Compiling wry v0.53.5
+   Compiling ahash v0.8.12
+   Compiling tauri v2.9.5
+   Compiling core-graphics v0.24.0
+   Compiling flate2 v1.1.8
+   Compiling tauri-utils v2.8.1
+   Compiling dirs v6.0.0
+   Compiling fdeflate v0.3.7
+   Compiling lazy_static v1.5.0
+   Compiling hashbrown v0.16.1
+   Compiling base64 v0.22.1
+   Compiling scopeguard v1.2.0
+   Compiling dispatch v0.2.0
+   Compiling bitflags v1.3.2
+   Compiling equivalent v1.0.2
+   Compiling unicode-segmentation v1.12.0
+   Compiling rust_decimal v1.40.0
+   Compiling png v0.17.16
+   Compiling tauri-runtime-wry v2.9.3
+   Compiling indexmap v2.13.0
+   Compiling keyboard-types v0.7.0
+   Compiling crypto-common v0.1.7
+   Compiling inout v0.1.4
+   Compiling quick-xml v0.38.4
+   Compiling pin-project-lite v0.2.16
+   Compiling arrayvec v0.7.6
+   Compiling tokio v1.49.0
+   Compiling serialize-to-javascript v0.1.2
+   Compiling cipher v0.4.4
+   Compiling tauri-plugin-log v2.8.0
+   Compiling plist v1.8.0
+   Compiling hashbrown v0.14.5
+   Compiling libsqlite3-sys v0.28.0
+   Compiling embed_plist v1.2.2
+   Compiling utf8-width v0.1.8
+   Compiling mime v0.3.17
+   Compiling heck v0.5.0
+   Compiling byte-unit v5.2.0
+   Compiling hashlink v0.9.1
+   Compiling blowfish v0.9.1
+   Compiling fern v0.7.1
+   Compiling iana-time-zone v0.1.64
+   Compiling getrandom v0.2.17
+   Compiling zeroize v1.8.2
+   Compiling subtle v2.6.1
+   Compiling fallible-iterator v0.3.0
+   Compiling fallible-streaming-iterator v0.1.9
+   Compiling chrono v0.4.43
+   Compiling bcrypt v0.15.1
+   Compiling app v0.1.0 (/Users/maran/Documents/developer/kapok-preview/src-tauri)
+   Compiling objc2-core-image v0.3.2
+   Compiling objc2-cloud-kit v0.3.2
+   Compiling objc2-core-data v0.3.2
+   Compiling objc2-quartz-core v0.3.2
+   Compiling objc2-app-kit v0.3.2
+   Compiling objc2-web-kit v0.3.2
+   Compiling tao v0.34.5
+   Compiling muda v0.17.1
+   Compiling window-vibrancy v0.6.0
+   Compiling rusqlite v0.31.0
+    Finished `release` profile [optimized] target(s) in 46.01s
+       Built application at: /Users/maran/Documents/developer/kapok-preview/src-tauri/target/release/app
+    Bundling kapok-preview.app (/Users/maran/Documents/developer/kapok-preview/src-tauri/target/release/bundle/macos/kapok-preview.app)
+    Bundling kapok-preview_0.1.0_aarch64.dmg (/Users/maran/Documents/developer/kapok-preview/src-tauri/target/release/bundle/dmg/kapok-preview_0.1.0_aarch64.dmg)
+     Running bundle_dmg.sh
+    Finished 2 bundles at:
+        /Users/maran/Documents/developer/kapok-preview/src-tauri/target/release/bundle/macos/kapok-preview.app
+        /Users/maran/Documents/developer/kapok-preview/src-tauri/target/release/bundle/dmg/kapok-preview_0.1.0_aarch64.dmg
+
+✅ Instaladores de Mac generados exitosamente!
+📦 Los instaladores se encuentran en:
+   - Apple Silicon: src-tauri/target/aarch64-apple-darwin/release/bundle/
+   - Intel: src-tauri/target/x86_64-apple-darwin/release/bundle/
