@@ -109,6 +109,34 @@ jobs:
           projectPath: ./
           args: ${{ matrix.args }}
 
+      - name: Debug - List bundle files (macOS/Linux)
+        if: matrix.platform != 'windows-latest'
+        run: |
+          echo "=== Listing files in bundle directories ==="
+          if [ "${{ matrix.platform }}" == "macos-latest" ]; then
+            echo "macOS - Checking: src-tauri/target/${{ matrix.target }}/release/bundle/"
+            find src-tauri/target/${{ matrix.target }}/release/bundle -type f 2>/dev/null || echo "Directory not found"
+          else
+            echo "Linux - Checking: src-tauri/target/release/bundle/"
+            find src-tauri/target/release/bundle -type f 2>/dev/null || echo "Directory not found"
+          fi
+          echo "=== All target directories ==="
+          find src-tauri/target -type d -name "bundle" 2>/dev/null || echo "No bundle directories found"
+
+      - name: Debug - List bundle files (Windows)
+        if: matrix.platform == 'windows-latest'
+        shell: pwsh
+        run: |
+          Write-Host "=== Listing files in bundle directories ==="
+          Write-Host "Windows - Checking: src-tauri/target/release/bundle/"
+          if (Test-Path "src-tauri/target/release/bundle") {
+            Get-ChildItem -Path "src-tauri/target/release/bundle" -Recurse -File | Select-Object FullName
+          } else {
+            Write-Host "Directory not found"
+          }
+          Write-Host "=== All target directories ==="
+          Get-ChildItem -Path "src-tauri/target" -Recurse -Directory -Filter "bundle" | Select-Object FullName
+
       - name: Upload artifacts (macOS)
         if: matrix.platform == 'macos-latest'
         uses: actions/upload-artifact@v4
