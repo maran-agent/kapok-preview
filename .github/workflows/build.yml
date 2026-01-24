@@ -112,7 +112,11 @@ jobs:
       # =========================
       # Verify frontend output
       # =========================
+      # =========================
+      # Verify frontend build output
+      # =========================
       - name: Verify frontend build output
+        shell: bash
         run: |
           echo "Checking dist/build folder"
           ls -la dist || ls -la build || echo "⚠️ No dist/build folder found"
@@ -139,6 +143,7 @@ jobs:
       # Debug bundle paths
       # =========================
       - name: Debug - List bundle directories
+        shell: bash
         run: |
           echo "=== TARGET DIRS ==="
           find src-tauri/target -type d || true
