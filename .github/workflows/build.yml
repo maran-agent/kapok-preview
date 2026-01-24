@@ -21,14 +21,6 @@ jobs:
             name: 'macOS-AppleSilicon'
 
           # =========================
-          # macOS Intel
-          # =========================
-          - platform: 'macos-latest'
-            args: '--target x86_64-apple-darwin'
-            target: 'x86_64-apple-darwin'
-            name: 'macOS-Intel'
-
-          # =========================
           # Windows
           # =========================
           - platform: 'windows-latest'
