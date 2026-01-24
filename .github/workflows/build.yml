@@ -86,28 +86,10 @@ jobs:
       - name: Build frontend
         run: pnpm build
 
-      - name: Build Tauri app (with release)
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
-        uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          projectPath: ./
-          tagName: ${{ github.ref_name }}
-          releaseName: 'Kapok Preview v__VERSION__'
-          releaseBody: 'See the assets to download and install this version.'
-          releaseDraft: true
-          prerelease: false
-          args: ${{ matrix.args }}
-
-      - name: Build Tauri app (without release)
-        if: github.event_name == 'workflow_dispatch' || !startsWith(github.ref, 'refs/tags/')
-        uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          projectPath: ./
-          args: ${{ matrix.args }}
+      - name: Build Tauri app
+        run: |
+          unset CI
+          pnpm exec tauri build ${{ matrix.args }}
 
       - name: Debug - List bundle files (macOS/Linux)
         if: matrix.platform != 'windows-latest'
@@ -116,9 +98,13 @@ jobs:
           if [ "${{ matrix.platform }}" == "macos-latest" ]; then
             echo "macOS - Checking: src-tauri/target/${{ matrix.target }}/release/bundle/"
             find src-tauri/target/${{ matrix.target }}/release/bundle -type f 2>/dev/null || echo "Directory not found"
+            echo "Also checking: src-tauri/target/release/bundle/"
+            find src-tauri/target/release/bundle -type f 2>/dev/null || echo "Directory not found"
           else
             echo "Linux - Checking: src-tauri/target/release/bundle/"
             find src-tauri/target/release/bundle -type f 2>/dev/null || echo "Directory not found"
+            echo "Also checking: src-tauri/target/${{ matrix.target }}/release/bundle/"
+            find src-tauri/target/${{ matrix.target }}/release/bundle -type f 2>/dev/null || echo "Directory not found"
           fi
           echo "=== All target directories ==="
           find src-tauri/target -type d -name "bundle" 2>/dev/null || echo "No bundle directories found"
@@ -134,6 +120,12 @@ jobs:
           } else {
             Write-Host "Directory not found"
           }
+          Write-Host "Also checking: src-tauri/target/${{ matrix.target }}/release/bundle/"
+          if (Test-Path "src-tauri/target/${{ matrix.target }}/release/bundle") {
+            Get-ChildItem -Path "src-tauri/target/${{ matrix.target }}/release/bundle" -Recurse -File | Select-Object FullName
+          } else {
+            Write-Host "Directory not found"
+          }
           Write-Host "=== All target directories ==="
           Get-ChildItem -Path "src-tauri/target" -Recurse -Directory -Filter "bundle" | Select-Object FullName
 
@@ -142,21 +134,52 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}-installer
-          path: src-tauri/target/${{ matrix.target }}/release/bundle/**/*
+          path: |
+            src-tauri/target/${{ matrix.target }}/release/bundle/**/*
+            src-tauri/target/release/bundle/**/*
           if-no-files-found: warn
+          continue-on-error: true
 
       - name: Upload artifacts (Windows)
         if: matrix.platform == 'windows-latest'
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}-installer
-          path: src-tauri/target/release/bundle/**/*
+          path: |
+            src-tauri/target/release/bundle/**/*
+            src-tauri/target/${{ matrix.target }}/release/bundle/**/*
           if-no-files-found: warn
+          continue-on-error: true
 
       - name: Upload artifacts (Linux)
         if: matrix.platform == 'ubuntu-latest'
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}-installer
-          path: src-tauri/target/release/bundle/**/*
+          path: |
+            src-tauri/target/release/bundle/**/*
+            src-tauri/target/${{ matrix.target }}/release/bundle/**/*
           if-no-files-found: warn
+          continue-on-error: true
+
+      - name: Create Release
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Kapok Preview ${{ github.ref_name }}
+          body: |
+            See the assets to download and install this version.
+            
+            ## Installers
+            - macOS (Apple Silicon)
+            - macOS (Intel)
+            - Windows
+            - Linux
+          draft: true
+          prerelease: false
+          files: |
+            src-tauri/target/*/release/bundle/**/*
+            src-tauri/target/release/bundle/**/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
