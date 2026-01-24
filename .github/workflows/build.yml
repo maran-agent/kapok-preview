@@ -191,11 +191,11 @@ jobs:
 
             ## Installers
             - macOS Apple Silicon
-            - macOS Intel
             - Windows (MSI)
             - Linux (AppImage / deb)
-          draft: true
+          draft: false
           prerelease: false
           files: artifacts/**/*
+          generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
