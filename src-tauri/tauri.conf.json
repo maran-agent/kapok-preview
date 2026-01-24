@@ -3,13 +3,16 @@
   "productName": "kapok-preview",
   "version": "0.1.0",
   "identifier": "com.kapok.preview",
+
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:3000",
     "beforeDevCommand": "pnpm dev",
     "beforeBuildCommand": "pnpm build"
   },
+
   "plugins": {},
+
   "app": {
     "windows": [
       {
@@ -24,15 +27,17 @@
       "csp": null
     }
   },
+
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": ["msi", "nsis", "deb", "appimage", "dmg"],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
       "icons/icon.icns",
-      "icons/icon.ico"
+      "icons/icon.ico",
+      "icons/icon.png"
     ]
   }
 }
