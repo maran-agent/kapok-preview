@@ -41,6 +41,10 @@ jobs:
             name: 'Linux'
 
     runs-on: ${{ matrix.platform }}
+    
+    permissions:
+      contents: write  # Necesario para crear/actualizar releases
+      pull-requests: read  # Solo lectura para PRs
 
     steps:
       - name: Checkout repository
@@ -82,7 +86,8 @@ jobs:
       - name: Build frontend
         run: pnpm build
 
-      - name: Build Tauri app
+      - name: Build Tauri app (with release)
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -93,6 +98,15 @@ jobs:
           releaseBody: 'See the assets to download and install this version.'
           releaseDraft: true
           prerelease: false
+          args: ${{ matrix.args }}
+
+      - name: Build Tauri app (without release)
+        if: github.event_name == 'workflow_dispatch' || !startsWith(github.ref, 'refs/tags/')
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: ./
           args: ${{ matrix.args }}
 
       - name: Upload artifacts
