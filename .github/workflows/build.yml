@@ -5,17 +5,6 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
-    inputs:
-      platforms:
-        description: 'Platforms to build (comma-separated: mac, windows, linux, or "all")'
-        required: true
-        default: 'all'
-        type: choice
-        options:
-          - all
-          - mac
-          - windows
-          - linux
 
 jobs:
   build:
@@ -23,50 +12,85 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # =========================
+          # macOS Apple Silicon
+          # =========================
           - platform: 'macos-latest'
             args: '--target aarch64-apple-darwin'
             target: 'aarch64-apple-darwin'
-            name: 'macOS (Apple Silicon)'
+            name: 'macOS-AppleSilicon'
+
+          # =========================
+          # macOS Intel
+          # =========================
           - platform: 'macos-latest'
             args: '--target x86_64-apple-darwin'
             target: 'x86_64-apple-darwin'
-            name: 'macOS (Intel)'
+            name: 'macOS-Intel'
+
+          # =========================
+          # Windows
+          # =========================
           - platform: 'windows-latest'
             args: ''
-            target: 'x86_64-pc-windows-msvc'
+            target: ''
             name: 'Windows'
+
+          # =========================
+          # Linux
+          # =========================
           - platform: 'ubuntu-latest'
             args: ''
-            target: 'x86_64-unknown-linux-gnu'
+            target: ''
             name: 'Linux'
 
     runs-on: ${{ matrix.platform }}
-    
+
     permissions:
-      contents: write  # Necesario para crear/actualizar releases
-      pull-requests: read  # Solo lectura para PRs
+      contents: write
+      pull-requests: read
 
     steps:
+      # =========================
+      # Checkout
+      # =========================
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # =========================
+      # PNPM
+      # =========================
       - name: Install pnpm
         uses: pnpm/action-setup@v4
         with:
           version: 9
 
+      # =========================
+      # Node
+      # =========================
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
           cache: 'pnpm'
 
+      # =========================
+      # Rust
+      # =========================
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.target }}
 
-      - name: Install system dependencies (Linux only)
+      # =========================
+      # Windows deps (MSI)
+      # =========================
+      - name: Install WiX Toolset (Windows)
+        if: matrix.platform == 'windows-latest'
+        run: choco install wixtoolset -y
+
+      # =========================
+      # Linux deps (AppImage + deb)
+      # =========================
+      - name: Install system dependencies (Linux)
         if: matrix.platform == 'ubuntu-latest'
         run: |
           sudo apt-get update
@@ -78,104 +102,80 @@ jobs:
             libssl-dev \
             libgtk-3-dev \
             libayatana-appindicator3-dev \
-            librsvg2-dev
+            librsvg2-dev \
+            libfuse2
 
+      # =========================
+      # Frontend deps
+      # =========================
       - name: Install frontend dependencies
         run: pnpm install --frozen-lockfile
 
+      # =========================
+      # Build frontend
+      # =========================
       - name: Build frontend
         run: pnpm build
 
-      - name: Build Tauri app (Windows/Linux)
-        if: matrix.platform == 'windows-latest' || matrix.platform == 'ubuntu-latest'
-        env:
-          CI: false
-        run: pnpm exec tauri build --target ${{ matrix.target }}
+      # =========================
+      # Verify frontend output
+      # =========================
+      - name: Verify frontend build output
+        run: |
+          echo "Checking dist/build folder"
+          ls -la dist || ls -la build || echo "⚠️ No dist/build folder found"
 
+      # =========================
+      # Build Tauri (macOS)
+      # =========================
       - name: Build Tauri app (macOS)
         if: matrix.platform == 'macos-latest'
         env:
           CI: false
         run: pnpm exec tauri build ${{ matrix.args }}
 
-      - name: Verify bundle was created
-        if: matrix.platform == 'windows-latest'
-        shell: pwsh
-        run: |
-          $bundlePath = "src-tauri/target/${{ matrix.target }}/release/bundle"
-          if (Test-Path $bundlePath) {
-            Write-Host "✓ Bundle found at: $bundlePath"
-            $fileCount = (Get-ChildItem -Path $bundlePath -Recurse -File).Count
-            Write-Host "Found $fileCount files"
-          } else {
-            Write-Host "✗ ERROR: Bundle not found at $bundlePath"
-            exit 1
-          }
+      # =========================
+      # Build Tauri (Windows/Linux)
+      # =========================
+      - name: Build Tauri app (Windows/Linux)
+        if: matrix.platform == 'windows-latest' || matrix.platform == 'ubuntu-latest'
+        env:
+          CI: false
+        run: pnpm exec tauri build
 
-      - name: Verify bundle was created
-        if: matrix.platform == 'ubuntu-latest'
+      # =========================
+      # Debug bundle paths
+      # =========================
+      - name: Debug - List bundle directories
         run: |
-          if [ -d "src-tauri/target/${{ matrix.target }}/release/bundle" ]; then
-            echo "✓ Bundle found at: src-tauri/target/${{ matrix.target }}/release/bundle"
-            find "src-tauri/target/${{ matrix.target }}/release/bundle" -type f | wc -l | xargs -I {} echo "Found {} files"
-          else
-            echo "✗ ERROR: Bundle not found at src-tauri/target/${{ matrix.target }}/release/bundle"
-            exit 1
-          fi
+          echo "=== TARGET DIRS ==="
+          find src-tauri/target -type d || true
+          echo "=== BUNDLE DIRS ==="
+          find src-tauri/target -type d -name bundle || true
+          echo "=== BUNDLE FILES ==="
+          find src-tauri/target -type f | grep bundle || true
 
-      - name: Debug - List bundle files (macOS/Linux)
-        if: matrix.platform != 'windows-latest'
-        run: |
-          echo "=== Listing files in bundle directories ==="
-          echo "Checking: src-tauri/target/${{ matrix.target }}/release/bundle/"
-          find src-tauri/target/${{ matrix.target }}/release/bundle -type f 2>/dev/null || echo "Directory not found"
-          echo "=== All target directories ==="
-          find src-tauri/target -type d -name "bundle" 2>/dev/null || echo "No bundle directories found"
-
-      - name: Debug - List bundle files (Windows)
-        if: matrix.platform == 'windows-latest'
-        shell: pwsh
-        run: |
-          Write-Host "=== Listing files in bundle directories ==="
-          Write-Host "Windows - Checking: src-tauri/target/${{ matrix.target }}/release/bundle/"
-          if (Test-Path "src-tauri/target/${{ matrix.target }}/release/bundle") {
-            Get-ChildItem -Path "src-tauri/target/${{ matrix.target }}/release/bundle" -Recurse -File | Select-Object FullName
-          } else {
-            Write-Host "Directory not found"
-          }
-          Write-Host "=== All target directories ==="
-          Get-ChildItem -Path "src-tauri/target" -Recurse -Directory -Filter "bundle" | Select-Object FullName
-
-      - name: Upload artifacts (macOS)
-        if: matrix.platform == 'macos-latest'
+      # =========================
+      # Upload artifacts
+      # =========================
+      - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}-installer
-          path: src-tauri/target/${{ matrix.target }}/release/bundle/
+          path: src-tauri/target/**/bundle/**
           if-no-files-found: error
 
-      - name: Upload artifacts (Windows)
-        if: matrix.platform == 'windows-latest'
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.name }}-installer
-          path: src-tauri/target/${{ matrix.target }}/release/bundle/
-          if-no-files-found: error
-
-      - name: Upload artifacts (Linux)
-        if: matrix.platform == 'ubuntu-latest'
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.name }}-installer
-          path: src-tauri/target/${{ matrix.target }}/release/bundle/
-          if-no-files-found: error
-
+  # =========================
+  # RELEASE JOB
+  # =========================
   release:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
     needs: build
     runs-on: ubuntu-latest
+
     permissions:
       contents: write
+
     steps:
       - name: Download all artifacts
         uses: actions/download-artifact@v4
@@ -190,16 +190,15 @@ jobs:
           tag_name: ${{ github.ref_name }}
           name: Kapok Preview ${{ github.ref_name }}
           body: |
-            See the assets to download and install this version.
+            🚀 New release available.
 
             ## Installers
-            - macOS (Apple Silicon)
-            - macOS (Intel)
-            - Windows
-            - Linux
+            - macOS Apple Silicon
+            - macOS Intel
+            - Windows (MSI)
+            - Linux (AppImage / deb)
           draft: true
           prerelease: false
           files: artifacts/**/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
