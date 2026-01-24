@@ -86,26 +86,49 @@ jobs:
       - name: Build frontend
         run: pnpm build
 
-      - name: Build Tauri app
+      - name: Build Tauri app (Windows/Linux)
+        if: matrix.platform == 'windows-latest' || matrix.platform == 'ubuntu-latest'
+        env:
+          CI: false
+        run: pnpm exec tauri build --target ${{ matrix.target }}
+
+      - name: Build Tauri app (macOS)
+        if: matrix.platform == 'macos-latest'
         env:
           CI: false
         run: pnpm exec tauri build ${{ matrix.args }}
+
+      - name: Verify bundle was created
+        if: matrix.platform == 'windows-latest'
+        shell: pwsh
+        run: |
+          $bundlePath = "src-tauri/target/${{ matrix.target }}/release/bundle"
+          if (Test-Path $bundlePath) {
+            Write-Host "✓ Bundle found at: $bundlePath"
+            $fileCount = (Get-ChildItem -Path $bundlePath -Recurse -File).Count
+            Write-Host "Found $fileCount files"
+          } else {
+            Write-Host "✗ ERROR: Bundle not found at $bundlePath"
+            exit 1
+          }
+
+      - name: Verify bundle was created
+        if: matrix.platform == 'ubuntu-latest'
+        run: |
+          if [ -d "src-tauri/target/${{ matrix.target }}/release/bundle" ]; then
+            echo "✓ Bundle found at: src-tauri/target/${{ matrix.target }}/release/bundle"
+            find "src-tauri/target/${{ matrix.target }}/release/bundle" -type f | wc -l | xargs -I {} echo "Found {} files"
+          else
+            echo "✗ ERROR: Bundle not found at src-tauri/target/${{ matrix.target }}/release/bundle"
+            exit 1
+          fi
 
       - name: Debug - List bundle files (macOS/Linux)
         if: matrix.platform != 'windows-latest'
         run: |
           echo "=== Listing files in bundle directories ==="
-          if [ "${{ matrix.platform }}" == "macos-latest" ]; then
-            echo "macOS - Checking: src-tauri/target/${{ matrix.target }}/release/bundle/"
-            find src-tauri/target/${{ matrix.target }}/release/bundle -type f 2>/dev/null || echo "Directory not found"
-            echo "Also checking: src-tauri/target/release/bundle/"
-            find src-tauri/target/release/bundle -type f 2>/dev/null || echo "Directory not found"
-          else
-            echo "Linux - Checking: src-tauri/target/release/bundle/"
-            find src-tauri/target/release/bundle -type f 2>/dev/null || echo "Directory not found"
-            echo "Also checking: src-tauri/target/${{ matrix.target }}/release/bundle/"
-            find src-tauri/target/${{ matrix.target }}/release/bundle -type f 2>/dev/null || echo "Directory not found"
-          fi
+          echo "Checking: src-tauri/target/${{ matrix.target }}/release/bundle/"
+          find src-tauri/target/${{ matrix.target }}/release/bundle -type f 2>/dev/null || echo "Directory not found"
           echo "=== All target directories ==="
           find src-tauri/target -type d -name "bundle" 2>/dev/null || echo "No bundle directories found"
 
@@ -114,13 +137,7 @@ jobs:
         shell: pwsh
         run: |
           Write-Host "=== Listing files in bundle directories ==="
-          Write-Host "Windows - Checking: src-tauri/target/release/bundle/"
-          if (Test-Path "src-tauri/target/release/bundle") {
-            Get-ChildItem -Path "src-tauri/target/release/bundle" -Recurse -File | Select-Object FullName
-          } else {
-            Write-Host "Directory not found"
-          }
-          Write-Host "Also checking: src-tauri/target/${{ matrix.target }}/release/bundle/"
+          Write-Host "Windows - Checking: src-tauri/target/${{ matrix.target }}/release/bundle/"
           if (Test-Path "src-tauri/target/${{ matrix.target }}/release/bundle") {
             Get-ChildItem -Path "src-tauri/target/${{ matrix.target }}/release/bundle" -Recurse -File | Select-Object FullName
           } else {
@@ -142,7 +159,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}-installer
-          path: src-tauri/target/release/bundle/
+          path: src-tauri/target/${{ matrix.target }}/release/bundle/
           if-no-files-found: error
 
       - name: Upload artifacts (Linux)
@@ -150,7 +167,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}-installer
-          path: src-tauri/target/release/bundle/
+          path: src-tauri/target/${{ matrix.target }}/release/bundle/
           if-no-files-found: error
 
   release:
