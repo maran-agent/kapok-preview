@@ -693,6 +693,7 @@ export async function getCurrentUserClient(): Promise<{
     phone: string;
     avatar_url?: string | null;
     created_at?: string;
+    benefit?: number | null;
   } | null;
   error?: string;
 }> {
@@ -778,7 +779,8 @@ export async function getCurrentUserClient(): Promise<{
       return { user: null, error: 'Token inválido' };
     }
 
-    // Obtener usuario desde la base de datos usando IPC
+    // Obtener usuario desde la base de datos usando IPC con benefit de branches_users
+    // Priorizar sucursal con sesión activa, sino la más reciente
     const user = await queryOne<{
       id: string;
       email: string;
@@ -786,8 +788,30 @@ export async function getCurrentUserClient(): Promise<{
       phone: string;
       avatar_url: string | null;
       created_at: string;
+      benefit: number | null;
     }>(
-      `SELECT id, email, name, phone, avatar_url, created_at FROM users WHERE id = ?`,
+      `SELECT 
+        u.id,
+        u.email,
+        u.name,
+        u.phone,
+        u.avatar_url,
+        u.created_at,
+        COALESCE(
+          (SELECT bu.benefit 
+           FROM branches_users bu
+           INNER JOIN user_sessions us ON us.branch_id = bu.branch_id AND us.user_id = bu.user_id
+           WHERE bu.user_id = u.id AND bu.is_active = 1 AND us.closed_at IS NULL
+           ORDER BY us.updated_at DESC
+           LIMIT 1),
+          (SELECT bu.benefit 
+           FROM branches_users bu
+           WHERE bu.user_id = u.id AND bu.is_active = 1
+           ORDER BY bu.created_at DESC
+           LIMIT 1)
+        ) as benefit
+       FROM users u
+       WHERE u.id = ?`,
       [userId]
     );
 
@@ -3552,9 +3576,101 @@ export async function getActiveSessionClient(
   }
 
   try {
+    // Obtener el business_id del usuario para validar el branch
+    const businessUser = await queryOne<{ business_id: string }>(
+      `SELECT business_id FROM businesses_users WHERE user_id = ? AND is_active = 1 LIMIT 1`,
+      [userId]
+    );
+
+    let businessId: string | null = null;
+    if (businessUser) {
+      businessId = businessUser.business_id;
+    } else {
+      // Si no es owner, buscar a través de branches_users
+      const branchUser = await queryOne<{ business_id: string }>(
+        `SELECT b.business_id 
+         FROM branches_users bu
+         INNER JOIN branches b ON b.id = bu.branch_id
+         WHERE bu.user_id = ? AND bu.is_active = 1 LIMIT 1`,
+        [userId]
+      );
+      if (branchUser) {
+        businessId = branchUser.business_id;
+      }
+    }
+
+    // Función auxiliar para obtener o crear una sucursal por defecto
+    const getOrCreateDefaultBranch = async (): Promise<string> => {
+      if (!businessId) {
+        throw new Error('No se pudo identificar el negocio del usuario');
+      }
+      
+      // Buscar la primera sucursal del negocio
+      const firstBranch = await queryOne<{ id: string }>(
+        `SELECT id FROM branches WHERE business_id = ? LIMIT 1`,
+        [businessId]
+      );
+      
+      if (firstBranch) {
+        return firstBranch.id;
+      }
+      
+      // Si no hay sucursales, crear una por defecto
+      const defaultBranchId = generateId();
+      const business = await queryOne<{ name: string; description: string | null }>(
+        `SELECT name, description FROM businesses WHERE id = ? LIMIT 1`,
+        [businessId]
+      );
+      const branchName = business?.name || 'Sucursal Principal';
+      const branchLocation = business?.description || business?.name || 'Sucursal Principal';
+      const now = new Date().toISOString();
+      
+      await execute(
+        `INSERT INTO branches (id, business_id, name, location, phone, created_at) 
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [defaultBranchId, businessId, branchName, branchLocation, null, now]
+      );
+      
+      return defaultBranchId;
+    };
+
+    // Validar y obtener branch_id real (misma lógica que startUserSessionClient)
+    let actualBranchId: string = branchId;
+    
+    if (businessId) {
+      // Si branchId es igual a businessId, es un business convertido a branch
+      if (actualBranchId === businessId) {
+        actualBranchId = await getOrCreateDefaultBranch();
+      } else {
+        // Validar que la sucursal existe y pertenece al negocio
+        const branch = await queryOne<{ id: string; business_id: string }>(
+          `SELECT id, business_id FROM branches WHERE id = ? AND business_id = ? LIMIT 1`,
+          [actualBranchId, businessId]
+        );
+
+        if (!branch) {
+          // Si no existe, intentar obtener o crear una por defecto
+          actualBranchId = await getOrCreateDefaultBranch();
+        }
+      }
+    } else {
+      // Si no hay businessId, validar que el branch existe
+      const branch = await queryOne<{ id: string }>(
+        `SELECT id FROM branches WHERE id = ? LIMIT 1`,
+        [actualBranchId]
+      );
+
+      if (!branch) {
+        return {
+          data: null,
+          error: 'La sucursal especificada no existe'
+        };
+      }
+    }
+
     const session = await queryOne<any>(
       `SELECT * FROM user_sessions WHERE user_id = ? AND branch_id = ? AND closed_at IS NULL ORDER BY created_at DESC LIMIT 1`,
-      [userId, branchId]
+      [userId, actualBranchId]
     );
 
     return { data: session || null, error: null };
@@ -3687,20 +3803,51 @@ export async function startUserSessionClient(
     const sessionId = generateId();
     const now = new Date().toISOString();
 
-    await execute(
-      `INSERT INTO user_sessions (id, user_id, branch_id, total_bonus, total_sales, payment_totals, created_at, updated_at) 
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
+    try {
+      console.log('[startUserSessionClient] Intentando crear sesión:', {
         sessionId,
         userId,
         actualBranchId,
-        0,
-        0,
-        JSON.stringify(initialPaymentTotals),
-        now,
-        now,
-      ]
-    );
+        now
+      });
+      
+      await execute(
+        `INSERT INTO user_sessions (id, user_id, branch_id, total_bonus, total_sales, payment_totals, created_at, updated_at) 
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          sessionId,
+          userId,
+          actualBranchId,
+          0,
+          0,
+          JSON.stringify(initialPaymentTotals),
+          now,
+          now,
+        ]
+      );
+      
+      // Verificar que la sesión se creó correctamente
+      const createdSession = await queryOne<{ id: string }>(
+        `SELECT id FROM user_sessions WHERE id = ? LIMIT 1`,
+        [sessionId]
+      );
+      
+      if (!createdSession) {
+        console.error('[startUserSessionClient] La sesión no se creó correctamente después de la inserción');
+        return {
+          success: false,
+          error: 'La sesión no se creó correctamente'
+        };
+      }
+      
+      console.log('[startUserSessionClient] Sesión creada exitosamente:', sessionId);
+    } catch (insertError) {
+      console.error('[startUserSessionClient] Error al insertar sesión en la base de datos:', insertError);
+      return {
+        success: false,
+        error: `Error al insertar sesión: ${insertError instanceof Error ? insertError.message : 'Error desconocido'}`
+      };
+    }
 
     return {
       success: true,
@@ -3708,9 +3855,10 @@ export async function startUserSessionClient(
     };
   } catch (error) {
     console.error('[startUserSessionClient] Error:', error);
+    const errorMessage = error instanceof Error ? error.message : 'Ocurrió un error inesperado al crear la sesión';
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Ocurrió un error inesperado al crear la sesión'
+      error: errorMessage
     };
   }
 }
@@ -3734,10 +3882,102 @@ export async function closeUserSessionClient(
     const now = new Date().toISOString();
 
     if (branchId) {
-      // Cerrar sesión específica de la sucursal
+      // Obtener el business_id del usuario para validar el branch
+      const businessUser = await queryOne<{ business_id: string }>(
+        `SELECT business_id FROM businesses_users WHERE user_id = ? AND is_active = 1 LIMIT 1`,
+        [userId]
+      );
+
+      let businessId: string | null = null;
+      if (businessUser) {
+        businessId = businessUser.business_id;
+      } else {
+        // Si no es owner, buscar a través de branches_users
+        const branchUser = await queryOne<{ business_id: string }>(
+          `SELECT b.business_id 
+           FROM branches_users bu
+           INNER JOIN branches b ON b.id = bu.branch_id
+           WHERE bu.user_id = ? AND bu.is_active = 1 LIMIT 1`,
+          [userId]
+        );
+        if (branchUser) {
+          businessId = branchUser.business_id;
+        }
+      }
+
+      // Función auxiliar para obtener o crear una sucursal por defecto
+      const getOrCreateDefaultBranch = async (): Promise<string> => {
+        if (!businessId) {
+          throw new Error('No se pudo identificar el negocio del usuario');
+        }
+        
+        // Buscar la primera sucursal del negocio
+        const firstBranch = await queryOne<{ id: string }>(
+          `SELECT id FROM branches WHERE business_id = ? LIMIT 1`,
+          [businessId]
+        );
+        
+        if (firstBranch) {
+          return firstBranch.id;
+        }
+        
+        // Si no hay sucursales, crear una por defecto
+        const defaultBranchId = generateId();
+        const business = await queryOne<{ name: string; description: string | null }>(
+          `SELECT name, description FROM businesses WHERE id = ? LIMIT 1`,
+          [businessId]
+        );
+        const branchName = business?.name || 'Sucursal Principal';
+        const branchLocation = business?.description || business?.name || 'Sucursal Principal';
+        const now = new Date().toISOString();
+        
+        await execute(
+          `INSERT INTO branches (id, business_id, name, location, phone, created_at) 
+           VALUES (?, ?, ?, ?, ?, ?)`,
+          [defaultBranchId, businessId, branchName, branchLocation, null, now]
+        );
+        
+        return defaultBranchId;
+      };
+
+      // Validar y obtener branch_id real (misma lógica que startUserSessionClient)
+      let actualBranchId: string = branchId;
+      
+      if (businessId) {
+        // Si branchId es igual a businessId, es un business convertido a branch
+        if (actualBranchId === businessId) {
+          actualBranchId = await getOrCreateDefaultBranch();
+        } else {
+          // Validar que la sucursal existe y pertenece al negocio
+          const branch = await queryOne<{ id: string; business_id: string }>(
+            `SELECT id, business_id FROM branches WHERE id = ? AND business_id = ? LIMIT 1`,
+            [actualBranchId, businessId]
+          );
+
+          if (!branch) {
+            // Si no existe, intentar obtener o crear una por defecto
+            actualBranchId = await getOrCreateDefaultBranch();
+          }
+        }
+      } else {
+        // Si no hay businessId, validar que el branch existe
+        const branch = await queryOne<{ id: string }>(
+          `SELECT id FROM branches WHERE id = ? LIMIT 1`,
+          [actualBranchId]
+        );
+
+        if (!branch) {
+          return {
+            success: false,
+            error: 'La sucursal especificada no existe'
+          };
+        }
+      }
+
+      // Cerrar sesión específica de la sucursal usando el actualBranchId
       await execute(
         `UPDATE user_sessions SET closed_at = ?, updated_at = ? WHERE user_id = ? AND branch_id = ? AND closed_at IS NULL`,
-        [now, now, userId, branchId]
+        [now, now, userId, actualBranchId]
       );
     } else {
       // Cerrar todas las sesiones activas del usuario
@@ -3922,6 +4162,105 @@ export async function getSessionSalesClient(
     console.error('[getSessionSalesClient] Error:', error);
     return {
       data: null,
+      error: error instanceof Error ? error.message : 'Error desconocido',
+    };
+  }
+}
+
+/**
+ * Cierra una sesión específica por su ID (desde el cliente usando IPC)
+ */
+export async function closeSessionByIdClient(
+  sessionId: string
+): Promise<{ success: boolean; error?: string }> {
+  // Solo funciona en cliente Electron
+  if (typeof window === 'undefined' || !isNative()) {
+    return {
+      success: false,
+      error: 'Solo funciona en modo Electron desde el cliente',
+    };
+  }
+
+  try {
+    const now = new Date().toISOString();
+
+    // Verificar que la sesión existe
+    const sessionData = await queryOne<{ id: string; branch_id: string }>(
+      `SELECT id, branch_id FROM user_sessions WHERE id = ? LIMIT 1`,
+      [sessionId]
+    );
+
+    if (!sessionData) {
+      return { success: false, error: 'Sesión no encontrada' };
+    }
+
+    // Cerrar la sesión
+    await execute(
+      `UPDATE user_sessions SET closed_at = ?, updated_at = ? WHERE id = ? AND closed_at IS NULL`,
+      [now, now, sessionId]
+    );
+
+    return { success: true };
+  } catch (error) {
+    console.error('[closeSessionByIdClient] Error:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Error desconocido',
+    };
+  }
+}
+
+/**
+ * Elimina (archiva) una sesión específica por su ID (desde el cliente usando IPC)
+ */
+export async function deleteSessionByIdClient(
+  sessionId: string
+): Promise<{ success: boolean; error?: string }> {
+  console.log('[deleteSessionByIdClient] Iniciando eliminación de sesión:', sessionId);
+  // Solo funciona en cliente Electron
+  if (typeof window === 'undefined' || !isNative()) {
+    console.error('[deleteSessionByIdClient] No está en modo Electron');
+    return {
+      success: false,
+      error: 'Solo funciona en modo Electron desde el cliente',
+    };
+  }
+
+  try {
+    // Verificar que la sesión existe y está cerrada
+    console.log('[deleteSessionByIdClient] Buscando sesión en BD...');
+    const sessionData = await queryOne<{ id: string; closed_at: string | null }>(
+      `SELECT id, closed_at FROM user_sessions WHERE id = ? LIMIT 1`,
+      [sessionId]
+    );
+
+    console.log('[deleteSessionByIdClient] Datos de sesión encontrados:', sessionData);
+
+    if (!sessionData) {
+      console.error('[deleteSessionByIdClient] Sesión no encontrada en BD');
+      return { success: false, error: 'Sesión no encontrada' };
+    }
+
+    // Verificar que la sesión esté cerrada antes de eliminarla
+    console.log('[deleteSessionByIdClient] closed_at:', sessionData.closed_at);
+    if (!sessionData.closed_at) {
+      console.error('[deleteSessionByIdClient] Sesión no está cerrada, no se puede eliminar');
+      return { success: false, error: 'Solo se pueden archivar sesiones cerradas' };
+    }
+
+    // Eliminar la sesión
+    console.log('[deleteSessionByIdClient] Ejecutando DELETE para sesión:', sessionId);
+    await execute(
+      `DELETE FROM user_sessions WHERE id = ?`,
+      [sessionId]
+    );
+
+    console.log('[deleteSessionByIdClient] Sesión eliminada exitosamente');
+    return { success: true };
+  } catch (error) {
+    console.error('[deleteSessionByIdClient] Error:', error);
+    return {
+      success: false,
       error: error instanceof Error ? error.message : 'Error desconocido',
     };
   }

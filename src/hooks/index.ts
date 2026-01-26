@@ -12,6 +12,7 @@ export * from './use-products-query';
 export * from './use-branches-query';
 export * from './use-suppliers-query';
 export * from './use-purchases-query';
+export * from './use-sessions-query';
 
 // Alias para compatibilidad - useProducts retorna ProductWithPresentations[] para la tabla
 export { useProducts } from './use-products-query';

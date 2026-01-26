@@ -20,7 +20,7 @@ import { ProductItem } from "./session-product-item";
 
 ProductItem.displayName = "ProductItem";
 
-const PRODUCTS_PER_PAGE = 30;
+const PRODUCTS_PER_PAGE = 50;
 
 export function SessionList() {
   const [search, setSearch] = useState<string>("");
@@ -68,30 +68,15 @@ export function SessionList() {
     return filteredProducts.slice(0, displayLimit);
   }, [filteredProducts, displayLimit]);
 
-  const hasMoreProducts = filteredProducts.length > displayLimit;
-
   // Memoizar el handler de agregar al carrito
   const handleAddToCart = React.useCallback((product: CartProduct) => {
     addToCart(product);
     setSearch(""); // Limpiar el input de búsqueda después de agregar al carrito
   }, [addToCart, setSearch]);
 
-  // Memoizar el handler de cambio de búsqueda
-  
-
-  // Handler para cargar más productos con scroll suave
-  const loadMoreRef = React.useRef<HTMLDivElement>(null);
-  const handleLoadMore = React.useCallback(() => {
-    setDisplayLimit((prev) => prev + PRODUCTS_PER_PAGE);
-    // Scroll suave al elemento de carga después de que se actualice
-    setTimeout(() => {
-      loadMoreRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }, 100);
-  }, []);
-
   return (
-    <div className="flex-1">
-      <div className="w-full p-4 rounded-xl size-full flex flex-col space-y-4 overflow-hidden">
+    <div className="h-dvh overflow-hidden">
+      <div className="w-full p-4 pt-0 rounded-xl size-full flex flex-col space-y-4 overflow-hidden">
         <div className={cn("w-full flex-1 overflow-y-scroll")}>
           {isLoading ? (
             <Button variant="ghost" className="pointer-events-none w-full"><Spinner /> Cargando productos</Button>
@@ -109,7 +94,7 @@ export function SessionList() {
             </Empty>
           ) : (
             <>
-              <ItemGroup className="grid grid-cols-2 2xl:grid-cols-3 gap-4">
+              <ItemGroup className="grid grid-cols-2 2xl:grid-cols-3 gap-4 pt-4">
                 {displayedProducts.map((product: any) => (
                   <ProductItem 
                     key={product.id} 
@@ -118,17 +103,6 @@ export function SessionList() {
                   />
                 ))}
               </ItemGroup>
-              {hasMoreProducts && (
-                <div ref={loadMoreRef} className="flex justify-center py-4">
-                  <Button 
-                    variant="outline" 
-                    onClick={handleLoadMore}
-                    className="w-full max-w-xs"
-                  >
-                    Cargar más productos ({filteredProducts.length - displayLimit} restantes)
-                  </Button>
-                </div>
-              )}
             </>
           )}
         </div>
@@ -138,6 +112,8 @@ export function SessionList() {
         setSearch={setSearch}
         selectedBrand={selectedBrand}
         setSelectedBrand={setSelectedBrand}
+        totalProducts={filteredProducts.length}
+        totalAvailable={products.length}
       />
     </div>
   );

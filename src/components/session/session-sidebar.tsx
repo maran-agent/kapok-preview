@@ -87,7 +87,7 @@ export function SessionSidebar() {
           <SidebarMenuItem className="flex-1">
             <SidebarMenuButton size="lg" onClick={() => setTab("user")} className="w-min">
               <Avatar>
-                <AvatarImage src="/ape.svg" />
+                <AvatarImage src="/avatar.png" />
                 <AvatarFallback>
                   {user?.name?.charAt(0)}
                 </AvatarFallback>
@@ -136,7 +136,7 @@ export function SessionSidebar() {
         <TabsContent value="history" className="h-full">
           <SessionDetails/>
         </TabsContent>
-        <TabsContent value="user" className="h-full">
+        <TabsContent value="user" className="h-full min-h-full flex-1">
           <SessionUser/>
         </TabsContent>
       </Tabs>

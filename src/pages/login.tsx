@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import LoginForm from "@/components/auth/login-form"
 import { Button } from "@/components/ui/button"
 import { checkBusinessExists } from "@/services/auth-actions"
-import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 
 export function LoginPage() {
@@ -72,7 +71,7 @@ export function LoginPage() {
           <LoginForm />
         </div>
       </div>
-      <img src="/ape.svg" alt="" className="object-cover h-dvh max-md:hidden"/>
+      <img src="/ape.png" alt="" className="object-cover h-dvh max-md:hidden"/>
     </div>
   )
 }

@@ -97,7 +97,8 @@ export async function getCurrentUser() {
 
     const db = getDatabaseClient();
 
-    // Obtener perfil del usuario
+    // Obtener perfil del usuario con benefit de branches_users
+    // Priorizar sucursal con sesión activa, sino la más reciente
     const profile = await db.selectOne<{
       id: string;
       email: string;
@@ -105,8 +106,30 @@ export async function getCurrentUser() {
       phone: string;
       avatar_url: string | null;
       created_at: string;
+      benefit: number | null;
     }>(
-      `SELECT * FROM users WHERE id = ?`,
+      `SELECT 
+        u.id,
+        u.email,
+        u.name,
+        u.phone,
+        u.avatar_url,
+        u.created_at,
+        COALESCE(
+          (SELECT bu.benefit 
+           FROM branches_users bu
+           INNER JOIN user_sessions us ON us.branch_id = bu.branch_id AND us.user_id = bu.user_id
+           WHERE bu.user_id = u.id AND bu.is_active = 1 AND us.closed_at IS NULL
+           ORDER BY us.updated_at DESC
+           LIMIT 1),
+          (SELECT bu.benefit 
+           FROM branches_users bu
+           WHERE bu.user_id = u.id AND bu.is_active = 1
+           ORDER BY bu.created_at DESC
+           LIMIT 1)
+        ) as benefit
+       FROM users u
+       WHERE u.id = ?`,
       [session.userId]
     );
 

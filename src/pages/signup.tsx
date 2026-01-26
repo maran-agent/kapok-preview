@@ -52,7 +52,7 @@ export function SignupPage() {
           <SignupForm />
         </div>
       </div>
-      <img src="/ape.svg" alt="" className="object-cover h-dvh max-md:hidden"/>
+      <img src="/ape.png" alt="" className="object-cover h-dvh max-md:hidden"/>
     </div>
   )
 }

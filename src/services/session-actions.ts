@@ -327,3 +327,165 @@ export async function exportSessionsToExcel(branchId?: string) {
   }
 }
 
+/**
+ * Cierra una sesión específica por su ID
+ */
+export async function closeSessionById(sessionId: string) {
+  try {
+    const session = await getServerSession();
+    if (!session) {
+      return { success: false, error: 'Debes estar autenticado' };
+    }
+
+    const db = getDatabaseClient();
+    const now = new Date().toISOString();
+
+    // Verificar que la sesión existe y pertenece al negocio del usuario
+    const sessionData = await db.selectOne<{ id: string; branch_id: string }>(
+      `SELECT id, branch_id FROM user_sessions WHERE id = ? LIMIT 1`,
+      [sessionId]
+    );
+
+    if (!sessionData) {
+      return { success: false, error: 'Sesión no encontrada' };
+    }
+
+    // Verificar que el usuario tiene acceso a esta sesión
+    let targetBusinessId: string | null = null;
+
+    const businessUser = await db.selectOne<{ business_id: string }>(
+      `SELECT business_id FROM businesses_users WHERE user_id = ? AND is_active = 1 LIMIT 1`,
+      [session.userId]
+    );
+
+    if (businessUser) {
+      targetBusinessId = businessUser.business_id;
+    } else {
+      const branchUser = await db.selectOne<{ business_id: string }>(
+        `SELECT b.business_id 
+         FROM branches_users bu
+         INNER JOIN branches b ON b.id = bu.branch_id
+         WHERE bu.user_id = ? AND bu.is_active = 1 LIMIT 1`,
+        [session.userId]
+      );
+
+      if (branchUser) {
+        targetBusinessId = branchUser.business_id;
+      }
+    }
+
+    if (targetBusinessId) {
+      const branch = await db.selectOne<{ business_id: string }>(
+        `SELECT business_id FROM branches WHERE id = ? LIMIT 1`,
+        [sessionData.branch_id]
+      );
+
+      if (!branch || branch.business_id !== targetBusinessId) {
+        return { success: false, error: 'No tienes permiso para cerrar esta sesión' };
+      }
+    }
+
+    // Cerrar la sesión
+    await db.mutate(
+      `UPDATE user_sessions SET closed_at = ?, updated_at = ? WHERE id = ? AND closed_at IS NULL`,
+      [now, now, sessionId]
+    );
+
+    return { success: true };
+  } catch (error) {
+    console.error('Error cerrando sesión:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Error desconocido',
+    };
+  }
+}
+
+/**
+ * Elimina (archiva) una sesión específica por su ID
+ */
+export async function deleteSessionById(sessionId: string) {
+  console.log('[deleteSessionById] Iniciando eliminación de sesión:', sessionId);
+  try {
+    const session = await getServerSession();
+    console.log('[deleteSessionById] Sesión de usuario:', session?.userId);
+    if (!session) {
+      console.error('[deleteSessionById] No hay sesión de usuario');
+      return { success: false, error: 'Debes estar autenticado' };
+    }
+
+    const db = getDatabaseClient();
+
+    // Verificar que la sesión existe y pertenece al negocio del usuario
+    const sessionData = await db.selectOne<{ id: string; branch_id: string; closed_at: string | null }>(
+      `SELECT id, branch_id, closed_at FROM user_sessions WHERE id = ? LIMIT 1`,
+      [sessionId]
+    );
+
+    console.log('[deleteSessionById] Datos de sesión encontrados:', sessionData);
+
+    if (!sessionData) {
+      console.error('[deleteSessionById] Sesión no encontrada en BD');
+      return { success: false, error: 'Sesión no encontrada' };
+    }
+
+    // Verificar que la sesión esté cerrada antes de eliminarla
+    console.log('[deleteSessionById] closed_at:', sessionData.closed_at);
+    if (!sessionData.closed_at) {
+      console.error('[deleteSessionById] Sesión no está cerrada, no se puede eliminar');
+      return { success: false, error: 'Solo se pueden archivar sesiones cerradas' };
+    }
+
+    // Verificar que el usuario tiene acceso a esta sesión
+    let targetBusinessId: string | null = null;
+
+    const businessUser = await db.selectOne<{ business_id: string }>(
+      `SELECT business_id FROM businesses_users WHERE user_id = ? AND is_active = 1 LIMIT 1`,
+      [session.userId]
+    );
+
+    if (businessUser) {
+      targetBusinessId = businessUser.business_id;
+    } else {
+      const branchUser = await db.selectOne<{ business_id: string }>(
+        `SELECT b.business_id 
+         FROM branches_users bu
+         INNER JOIN branches b ON b.id = bu.branch_id
+         WHERE bu.user_id = ? AND bu.is_active = 1 LIMIT 1`,
+        [session.userId]
+      );
+
+      if (branchUser) {
+        targetBusinessId = branchUser.business_id;
+      }
+    }
+
+    if (targetBusinessId) {
+      const branch = await db.selectOne<{ business_id: string }>(
+        `SELECT business_id FROM branches WHERE id = ? LIMIT 1`,
+        [sessionData.branch_id]
+      );
+
+      if (!branch || branch.business_id !== targetBusinessId) {
+        return { success: false, error: 'No tienes permiso para eliminar esta sesión' };
+      }
+    }
+
+    // Eliminar la sesión
+    console.log('[deleteSessionById] Ejecutando DELETE para sesión:', sessionId);
+    await db.mutate(
+      `DELETE FROM user_sessions WHERE id = ?`,
+      [sessionId]
+    );
+
+    console.log('[deleteSessionById] Sesión eliminada exitosamente');
+    return { success: true };
+  } catch (error) {
+    console.error('[deleteSessionById] Error eliminando sesión:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Error desconocido',
+    };
+  }
+}
+

@@ -70,6 +70,13 @@ export function useCreateSaleMutation() {
         queryClient.refetchQueries({
           queryKey: queryKeys.branchUsers.benefit(variables.userId, variables.branchId),
         }),
+        // Invalidar la query del usuario para actualizar el benefit en el objeto user
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.auth.user,
+        }),
+        queryClient.refetchQueries({
+          queryKey: queryKeys.auth.user,
+        }),
       ]).catch(console.error); // No bloquear si falla alguna invalidación
       
       toast.success("Venta creada exitosamente");

@@ -233,7 +233,7 @@ export default function LoginForm() {
                       <SelectItem key={user.id} value={user.id}>
                         <div className="flex items-center justify-start gap-2">
                           <Avatar>
-                            <AvatarImage src="/ape.svg" />
+                            <AvatarImage src="/avatar.png" />
                             <AvatarFallback>{user.name.charAt(0).toUpperCase()}</AvatarFallback>
                           </Avatar>
                           <div className="flex flex-col items-start">

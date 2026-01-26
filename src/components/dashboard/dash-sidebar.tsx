@@ -151,7 +151,7 @@ export function DashSidebar() {
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton size='lg'>
               <Avatar>
-                <AvatarImage src="/ape.svg" />
+                <AvatarImage src="/avatar.png" />
                 <AvatarFallback>
                   {(user?.name || user?.user_metadata?.name || user?.email)?.charAt(0).toUpperCase()}
                 </AvatarFallback>
@@ -167,7 +167,7 @@ export function DashSidebar() {
             <DropdownMenuLabel>
               <div className="flex items-center gap-2">
                 <Avatar>  
-                  <AvatarImage src="/ape.svg" />
+                  <AvatarImage src="/avatar.png" />
                   <AvatarFallback>
                   {(user?.name || user?.user_metadata?.name || user?.email)?.charAt(0).toUpperCase()}
                   </AvatarFallback>

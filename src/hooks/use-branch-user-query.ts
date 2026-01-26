@@ -65,7 +65,8 @@ export function useBranchUserBenefitQuery(userId: string | null | undefined, bra
       return data?.benefit ?? null;
     },
     enabled: !!userId && !!branchId,
-    staleTime: 2 * 60 * 1000, // 2 minutos - el benefit puede actualizarse después de ventas
+    staleTime: 0, // Siempre considerar los datos como stale para que se refetchee cuando se invalida
+    refetchOnMount: true, // Refetchear cuando el componente se monta
     retry: 1,
   });
 }

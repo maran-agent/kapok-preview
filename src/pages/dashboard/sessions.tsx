@@ -1,12 +1,23 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ClockIcon, ArrowDataTransferVerticalIcon, DownloadIcon, Tick02Icon } from "@hugeicons/core-free-icons";
-import { SessionsTable, type UserSession } from '@/components/dashboard/sessions';
-import { getUserSessions, exportSessionsToExcel } from '@/services/session-actions';
-import { getUserSessionsClient, exportSessionsToExcelClient } from '@/lib/db/client-actions';
+import { SessionsTable } from '@/components/dashboard/sessions';
+import { exportSessionsToExcel } from '@/services/session-actions';
+import { exportSessionsToExcelClient } from '@/lib/db/client-actions';
 import { useUser } from '@/hooks';
 import { useSelectedBranch } from '@/hooks';
 import { LoadingOverlay } from '@/components/loading-overlay';
+import { useSessionsQuery, useCloseSession, useDeleteSession } from '@/hooks/use-sessions-query';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import {
   Empty,
   EmptyDescription,
@@ -37,37 +48,16 @@ type SortOption =
 export function SessionsPage() {
   const { selectedBranch } = useSelectedBranch();
   const { user } = useUser();
-  const [sessions, setSessions] = useState<UserSession[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery] = useState('');
   const [sortOption, setSortOption] = useState<SortOption>('date-desc');
   const [isExporting, setIsExporting] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [sessionToDelete, setSessionToDelete] = useState<string | null>(null);
 
-  useEffect(() => {
-    async function fetchSessions() {
-      if (!user) {
-        return; // Esperar a que el usuario esté disponible
-      }
-      
-      setLoading(true);
-      try {
-        const result = typeof window !== 'undefined' && isNative()
-          ? await getUserSessionsClient(user.id, selectedBranch?.id)
-          : await getUserSessions(selectedBranch?.id);
-        
-        if (result.success && result.sessions) {
-          setSessions(result.sessions as UserSession[]);
-        }
-      } catch (error) {
-        console.error('[SessionsPage] Error obteniendo sesiones:', error);
-        // Error silencioso - el estado de loading se maneja en finally
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchSessions();
-  }, [selectedBranch?.id, user]);
+  // Usar React Query para obtener sesiones
+  const { data: sessions = [], isLoading: loading } = useSessionsQuery(selectedBranch?.id);
+  const closeSessionMutation = useCloseSession();
+  const deleteSessionMutation = useDeleteSession();
 
   // Filtrar sesiones por búsqueda
   const filteredSessions = useMemo(() => {
@@ -160,6 +150,31 @@ export function SessionsPage() {
     }
   };
 
+  const handleCloseSession = async (sessionId: string) => {
+    closeSessionMutation.mutate(sessionId);
+  };
+
+  const handleDeleteSession = async (sessionId: string): Promise<void> => {
+    console.log('[SessionsPage] handleDeleteSession llamado con sessionId:', sessionId);
+    setSessionToDelete(sessionId);
+    setDeleteDialogOpen(true);
+    return Promise.resolve();
+  };
+
+  const confirmDeleteSession = () => {
+    if (!sessionToDelete) return;
+    console.log('[SessionsPage] Confirmado, ejecutando mutación para:', sessionToDelete);
+    deleteSessionMutation.mutate(sessionToDelete, {
+      onSuccess: () => {
+        setDeleteDialogOpen(false);
+        setSessionToDelete(null);
+      },
+      onError: () => {
+        // El error ya se maneja en el hook
+      },
+    });
+  };
+
   const getSortLabel = () => {
     switch (sortOption) {
       case 'date-desc':
@@ -182,7 +197,7 @@ export function SessionsPage() {
   };
 
   return (
-    <div className={cn('p-6 space-y-4 h-dvh container mx-auto', filteredSessions.length === 0 && !loading && 'flex items-center justify-center')}>
+    <div className={cn('p-6 space-y-4 h-dvh container mx-auto overflow-y-scroll', filteredSessions.length === 0 && !loading && 'flex items-center justify-center')}>
       <LoadingOverlay isLoading={loading} />
       {!loading && filteredSessions.length === 0 ? (
         <div className='py-24'>
@@ -268,9 +283,40 @@ export function SessionsPage() {
               {isExporting ? 'Exportando...' : 'Descargar'}
             </Button>
           </header>
-          <SessionsTable sessions={filteredSessions} />
+          <SessionsTable 
+            sessions={filteredSessions}
+            onCloseSession={handleCloseSession}
+            onDeleteSession={handleDeleteSession}
+          />
         </>
       )}
+
+      {/* Diálogo de confirmación para eliminar sesión */}
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Estás seguro de archivar esta sesión?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Esta acción no se puede deshacer. La sesión será eliminada permanentemente.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => {
+              console.log('[SessionsPage] Usuario canceló la eliminación');
+              setSessionToDelete(null);
+            }}>
+              Cancelar
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDeleteSession}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              disabled={deleteSessionMutation.isPending}
+            >
+              {deleteSessionMutation.isPending ? 'Archivando...' : 'Archivar'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

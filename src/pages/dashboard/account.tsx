@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { useUser } from "@/hooks";
 import { getNativeAPI } from "@/lib/native";
 import { toast } from "sonner";
+import { InputGroup, InputGroupAddon, InputGroupText, InputGroupInput } from "@/components/ui/input-group";
 
 export function AccountPage() {
 
@@ -66,12 +67,17 @@ export function AccountPage() {
           </Field>
           <Field>
             <FieldLabel>Teléfono</FieldLabel>
-            <Input
+            <InputGroup>
+              <InputGroupAddon>
+                <InputGroupText>+51</InputGroupText>
+              </InputGroupAddon>
+              <InputGroupInput
                 type='tel'
-                placeholder='Teléfono'
+                placeholder='000 000 000'
                 value={user?.phone || user?.user_metadata?.phone || ''}
                 readOnly
-            />
+              />
+            </InputGroup>
           </Field>
           <Field>
             <AlertDialog>

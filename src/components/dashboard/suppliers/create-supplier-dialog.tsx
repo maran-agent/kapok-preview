@@ -16,6 +16,10 @@ import { Spinner } from '@/components/ui/spinner';
 import { toast } from 'sonner';
 import { useCreateSupplier } from '@/hooks/use-suppliers-query';
 import { useBranch } from '@/components/providers/branch-provider';
+import { InputGroup, InputGroupAddon, InputGroupText, InputGroupInput, InputGroupButton } from '@/components/ui/input-group';
+import { HugeiconsIcon } from "@hugeicons/react";
+import { InformationCircleIcon } from "@hugeicons/core-free-icons";
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 
 interface CreateSupplierDialogProps {
   open: boolean;
@@ -137,19 +141,40 @@ export function CreateSupplierDialog({
             </Field>
             <Field>
               <FieldLabel>Teléfono</FieldLabel>
-              <Input
-                type="tel"
-                placeholder="Teléfono del proveedor (9 caracteres)"
-                value={formData.phone}
-                onChange={(e) => {
-                  const value = e.target.value.replace(/\D/g, ''); // Solo números
-                  if (value.length <= 9) {
-                    setFormData({ ...formData, phone: value });
-                  }
-                }}
-                maxLength={9}
-                disabled={createSupplierMutation.isPending}
-              />
+              <InputGroup>
+                <InputGroupAddon>
+                  <InputGroupText>+51</InputGroupText>
+                </InputGroupAddon>
+                <InputGroupInput 
+                  placeholder="000 000 000" 
+                  type="tel" 
+                  maxLength={9}
+                  value={formData.phone} 
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/\D/g, ''); // Solo números
+                    if (value.length <= 9) {
+                      setFormData({ ...formData, phone: value });
+                    }
+                  }} 
+                  disabled={createSupplierMutation.isPending}
+                />
+                <InputGroupAddon align="inline-end">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <InputGroupButton
+                        variant="ghost"
+                        aria-label="Info"
+                        size="icon-xs"
+                      >
+                        <HugeiconsIcon icon={InformationCircleIcon} strokeWidth={2} />
+                      </InputGroupButton>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>El número de teléfono del proveedor</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </InputGroupAddon>
+              </InputGroup>
             </Field>
             <Field>
               <FieldLabel>Dirección</FieldLabel>

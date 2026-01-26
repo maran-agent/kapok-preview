@@ -23,7 +23,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import type { ProductWithPresentations } from '@/types';
@@ -33,7 +32,7 @@ import {
   DeleteProductDialog,
   DeleteProductsDialog,
 } from '@/components/dashboard/products';
-import { useState, useMemo, useEffect, useRef } from 'react';
+import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { HugeiconsIcon } from "@hugeicons/react";
 import { MoreHorizontalIcon, EditIcon, DeleteIcon } from "@hugeicons/core-free-icons";
 
@@ -55,10 +54,37 @@ export function ProductsTable({
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [deletingProduct, setDeletingProduct] = useState<ProductWithPresentations | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [deletingProducts, setDeletingProducts] = useState<string[]>([]);
   const [deleteProductsDialogOpen, setDeleteProductsDialogOpen] = useState(false);
 
-  // La selección se calcula más abajo una vez creado `table`
+  // Calcular si todos los productos están seleccionados (no solo los de la página actual)
+  const allProductsSelected = useMemo(() => {
+    if (products.length === 0) return false;
+    const selectedCount = Object.keys(rowSelection).length;
+    return selectedCount === products.length;
+  }, [products.length, rowSelection]);
+
+  // Calcular si algunos productos están seleccionados
+  const someProductsSelected = useMemo(() => {
+    const selectedCount = Object.keys(rowSelection).length;
+    return selectedCount > 0 && selectedCount < products.length;
+  }, [products.length, rowSelection]);
+
+  // Función para seleccionar/deseleccionar todos los productos
+  // Usar getCoreRowModel para obtener todas las filas (sin paginación)
+  const toggleSelectAll = useCallback((checked: boolean, table: any) => {
+    if (checked) {
+      // Obtener todas las filas usando getCoreRowModel (antes de la paginación)
+      const allRows = table.getCoreRowModel().flatRows;
+      const allSelected: RowSelectionState = {};
+      allRows.forEach((row: any) => {
+        allSelected[row.id] = true;
+      });
+      setRowSelection(allSelected);
+    } else {
+      // Deseleccionar todos
+      setRowSelection({});
+    }
+  }, []);
 
   const columns = useMemo<ColumnDef<ProductWithPresentations>[]>(
     () => [
@@ -66,13 +92,10 @@ export function ProductsTable({
         id: 'select',
         header: ({ table }) => (
           <Checkbox
-            checked={
-              table.getIsAllPageRowsSelected() 
-                ? true 
-                : (table.getIsSomePageRowsSelected() ? 'indeterminate' : false)
-            }
-            onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+            checked={allProductsSelected}
+            onCheckedChange={(checked) => toggleSelectAll(!!checked, table)}
             aria-label='Seleccionar todos'
+            {...(someProductsSelected && { checked: 'indeterminate' })}
           />
         ),
         cell: ({ row }) => (
@@ -177,8 +200,12 @@ export function ProductsTable({
         enableHiding: false,
       },
     ],
-    []
+    [allProductsSelected, someProductsSelected, toggleSelectAll]
   );
+
+  // Usar siempre paginación del cliente (como en el ejemplo de shadcn)
+  // Mostrar controles cuando hay 30+ productos
+  const showPaginationControls = products.length >= 30;
 
   const table = useReactTable({
     data: products,
@@ -193,19 +220,25 @@ export function ProductsTable({
     enableRowSelection: true,
     initialState: {
       pagination: {
-        pageSize: 30,
+        pageSize: 30, // Mostrar 30 productos por página
       },
     },
   });
 
-  // Calcular selección basada en los IDs reales de filas (robusto frente a paginación/orden)
+  // Calcular selección basada en los IDs de fila seleccionados
+  // Mapear los IDs de fila a los productos reales
   const selectedProducts = useMemo(() => {
     const selectedRowIds = Object.keys(rowSelection);
     if (selectedRowIds.length === 0) return [] as ProductWithPresentations[];
+    
     return selectedRowIds
-      .map((id) => table.getRowModel().rows.find((r) => r.id === id)?.original)
+      .map((rowId) => {
+        // react-table usa índices como IDs por defecto
+        const index = parseInt(rowId);
+        return products[index];
+      })
       .filter((p): p is ProductWithPresentations => !!p);
-  }, [rowSelection, table, products]);
+  }, [rowSelection, products]);
 
   const selectedProductIds = useMemo(() => selectedProducts.map((p) => p.id), [selectedProducts]);
 
@@ -238,16 +271,6 @@ export function ProductsTable({
   const handleDelete = (product: ProductWithPresentations) => {
     setDeletingProduct(product);
     setDeleteDialogOpen(true);
-  };
-
-
-  const handleBulkDelete = () => {
-    if (onBulkDelete) {
-      onBulkDelete();
-    } else {
-      setDeletingProducts(selectedProductIds);
-      setDeleteProductsDialogOpen(true);
-    }
   };
 
   const handleEditSuccess = () => {
@@ -330,6 +353,47 @@ export function ProductsTable({
         />
       )}
 
+      {/* Controles de paginación - siempre usar paginación del cliente */}
+      {showPaginationControls && (
+        <div className='flex items-center justify-between space-x-2 py-4'>
+          <div className='flex-1 text-sm text-muted-foreground'>
+            {table.getFilteredSelectedRowModel().rows.length > 0 && (
+              <span>
+                {table.getFilteredSelectedRowModel().rows.length} de{' '}
+                {table.getFilteredRowModel().rows.length} producto(s) seleccionado(s).
+              </span>
+            )}
+          </div>
+          <div className='flex items-center gap-2'>
+            <span className='text-sm text-muted-foreground'>
+              {table.getState().pagination.pageIndex * table.getState().pagination.pageSize + 1}-
+              {Math.min(
+                (table.getState().pagination.pageIndex + 1) * table.getState().pagination.pageSize,
+                table.getFilteredRowModel().rows.length
+              )}{' '}
+              de {table.getFilteredRowModel().rows.length} productos
+            </span>
+            <div className='space-x-2'>
+              <Button
+                variant='outline'
+                size='sm'
+                onClick={() => table.previousPage()}
+                disabled={!table.getCanPreviousPage()}
+              >
+                Anterior
+              </Button>
+              <Button
+                variant='outline'
+                size='sm'
+                onClick={() => table.nextPage()}
+                disabled={!table.getCanNextPage()}
+              >
+                Siguiente
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

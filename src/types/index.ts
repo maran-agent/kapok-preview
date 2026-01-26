@@ -11,6 +11,7 @@ export interface User {
   phone: string;
   avatar_url: string | null;
   created_at?: string;
+  benefit?: number | null;
   // Mantener compatibilidad con el formato de Supabase User
   user_metadata?: {
     name?: string;

@@ -23,9 +23,11 @@ export function useProductsQuery(branchId: string | null | undefined) {
       }
 
       // En modo Electron, usar la versión cliente que usa IPC
+      // Pasar un límite alto para obtener todos los productos para búsqueda
+      // El filtrado se hace en el cliente, pero necesitamos todos los productos cargados
       const result = typeof window !== 'undefined' && isNative()
-        ? await getProductsClient(user.id, branchId)
-        : await getProducts(branchId);
+        ? await getProductsClient(user.id, branchId, { limit: 10000 })
+        : await getProducts(branchId, { limit: 10000 });
 
       if (!result.success || !result.products) {
         return [];
@@ -160,24 +162,50 @@ export function useProduct(productId?: string) {
 /**
  * Hook para obtener productos como ProductWithPresentations (para la tabla de productos)
  */
-export function useProducts(branchId: string | null | undefined) {
+export function useProducts(
+  branchId: string | null | undefined,
+  options?: {
+    search?: string;
+    page?: number;
+    limit?: number;
+  }
+) {
   // Obtener el usuario actual usando el hook que ya maneja Electron/server
   const { user, isLoading: userLoading } = useUser();
   
+  // Construir query key que incluya search para cache apropiado
+  // Si no hay page/limit, significa que queremos todos los productos (paginación del cliente)
+  const queryKey = branchId
+    ? [...queryKeys.branchProducts.all(branchId), options?.search || '', 'all']
+    : ["products", "no-branch", options?.search || '', 'all'];
+  
   return useQuery({
-    queryKey: branchId ? queryKeys.branchProducts.all(branchId) : ["products", "no-branch"],
-    queryFn: async (): Promise<ProductWithPresentations[]> => {
+    queryKey,
+    queryFn: async (): Promise<{
+      products: ProductWithPresentations[];
+      pagination?: {
+        page: number;
+        limit: number;
+        total: number;
+        totalPages: number;
+      };
+    }> => {
       if (!branchId) {
-        return [];
+        return { products: [] };
       }
 
       if (!user) {
         throw new Error('Debes estar autenticado');
       }
       
+      // Si no se especifica page/limit, cargar todos los productos (hasta 10000 para manejar grandes volúmenes)
+      const fetchOptions = options?.page && options?.limit 
+        ? options 
+        : { ...options, page: 1, limit: 10000 }; // Cargar hasta 10000 productos cuando no hay paginación del servidor
+      
       const result = typeof window !== 'undefined' && isNative()
-        ? await getProductsClient(user.id, branchId)
-        : await getProducts(branchId);
+        ? await getProductsClient(user.id, branchId, fetchOptions)
+        : await getProducts(branchId, fetchOptions);
 
       if (!result.success) {
         // Si hay un error, lanzarlo para que React Query lo maneje correctamente
@@ -185,15 +213,19 @@ export function useProducts(branchId: string | null | undefined) {
       }
 
       if (!result.products) {
-        return [];
+        return { products: [] };
       }
 
-      return result.products as ProductWithPresentations[];
+      return {
+        products: result.products as ProductWithPresentations[],
+        // No devolver pagination cuando se cargan todos los productos
+      };
     },
     enabled: !!branchId && !!user && !userLoading, // Solo ejecutar si hay branchId, usuario y no está cargando
     staleTime: 0, // Los datos se consideran stale inmediatamente para asegurar actualizaciones después de invalidaciones
     retry: 1,
     gcTime: 5 * 60 * 1000, // 5 minutos de garbage collection (anteriormente cacheTime)
     refetchOnMount: true, // Refetchear cuando el componente se monta si los datos están stale
+    placeholderData: (previousData) => previousData, // Mantener datos anteriores mientras se cargan nuevos para evitar re-renders bruscos
   });
 }

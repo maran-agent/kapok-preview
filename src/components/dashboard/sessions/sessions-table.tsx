@@ -22,8 +22,14 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { formatCurrency } from '@/lib/currency';
 import { Button } from '@/components/ui/button';
 import { HugeiconsIcon } from "@hugeicons/react";
-import { MoreHorizontalIcon } from "@hugeicons/core-free-icons";
+import { MoreHorizontalIcon, DeleteIcon, CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
 import { useState, useMemo, useEffect, useRef } from 'react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 export interface UserSession {
   id: string;
@@ -53,6 +59,8 @@ export interface UserSession {
 interface SessionsTableProps {
   sessions: UserSession[];
   onSelectionChange?: (selectedIds: string[], selectedSessions: UserSession[]) => void;
+  onCloseSession?: (sessionId: string) => Promise<void>;
+  onDeleteSession?: (sessionId: string) => Promise<void>;
 }
 
 function formatDate(dateString: string | null): string {
@@ -90,7 +98,12 @@ function formatDuration(startedAt: string, closedAt: string | null): string {
   }
 }
 
-export function SessionsTable({ sessions, onSelectionChange }: SessionsTableProps) {
+export function SessionsTable({ 
+  sessions, 
+  onSelectionChange,
+  onCloseSession,
+  onDeleteSession,
+}: SessionsTableProps) {
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 
   const columns = useMemo<ColumnDef<UserSession>[]>(
@@ -185,19 +198,53 @@ export function SessionsTable({ sessions, onSelectionChange }: SessionsTableProp
       {
         id: 'actions',
         header: '',
-        cell: () => (
-          <div className='flex justify-end'>
-            <Button variant='ghost' size='icon-sm'>
-              <HugeiconsIcon icon={MoreHorizontalIcon} strokeWidth={2} />
-            </Button>
-          </div>
-        ),
+        cell: ({ row }) => {
+          const session = row.original;
+          const isClosed = !!session.closed_at;
+          
+          return (
+            <div className='flex justify-end'>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant='ghost' size='icon-sm'>
+                    <HugeiconsIcon icon={MoreHorizontalIcon} strokeWidth={2} />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align='end' className='w-40'>
+                  {!isClosed && onCloseSession && (
+                    <DropdownMenuItem onClick={() => onCloseSession(session.id)}>
+                      <HugeiconsIcon icon={CheckmarkCircle02Icon} strokeWidth={2} />
+                      Cerrar sesión
+                    </DropdownMenuItem>
+                  )}
+                  {isClosed && onDeleteSession && (
+                    <DropdownMenuItem
+                      onClick={() => {
+                        console.log('[SessionsTable] Click en Archivar para sesión:', session.id);
+                        console.log('[SessionsTable] Sesión cerrada:', isClosed);
+                        console.log('[SessionsTable] onDeleteSession disponible:', !!onDeleteSession);
+                        onDeleteSession(session.id);
+                      }}
+                      variant="destructive"
+                    >
+                      <HugeiconsIcon icon={DeleteIcon} strokeWidth={2} />
+                      Archivar
+                    </DropdownMenuItem>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          );
+        },
         enableSorting: false,
         enableHiding: false,
       },
     ],
-    []
+    [onCloseSession, onDeleteSession]
   );
+
+  // Mostrar controles cuando hay 30+ sesiones
+  const showPaginationControls = sessions.length >= 30;
 
   const table = useReactTable({
     data: sessions,
@@ -250,45 +297,89 @@ export function SessionsTable({ sessions, onSelectionChange }: SessionsTableProp
   }, [selectedSessionIds, selectedSessions]);
 
   return (
-    <div className='border rounded-md overflow-hidden'>
-      <Table>
-        <TableHeader className='bg-muted'>
-          {table.getHeaderGroups().map((headerGroup) => (
-            <TableRow key={headerGroup.id} className='hover:bg-transparent'>
-              {headerGroup.headers.map((header) => (
-                <TableHead key={header.id}>
-                  {header.isPlaceholder
-                    ? null
-                    : flexRender(header.column.columnDef.header, header.getContext())}
-                </TableHead>
-              ))}
-            </TableRow>
-          ))}
-        </TableHeader>
-        <TableBody>
-          {table.getRowModel().rows?.length ? (
-            table.getRowModel().rows.map((row) => (
-              <TableRow
-                key={row.id}
-                data-state={row.getIsSelected() && 'selected'}
-                className={row.getIsSelected() ? 'bg-muted/50' : ''}
-              >
-                {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id}>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </TableCell>
+    <div className='w-full'>
+      <div className='border rounded-md overflow-hidden'>
+        <Table>
+          <TableHeader className='bg-muted'>
+            {table.getHeaderGroups().map((headerGroup) => (
+              <TableRow key={headerGroup.id} className='hover:bg-transparent'>
+                {headerGroup.headers.map((header) => (
+                  <TableHead key={header.id}>
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(header.column.columnDef.header, header.getContext())}
+                  </TableHead>
                 ))}
               </TableRow>
-            ))
-          ) : (
-            <TableRow>
-              <TableCell colSpan={columns.length} className='text-center text-muted-foreground py-8'>
-                No hay sesiones registradas
-              </TableCell>
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
+            ))}
+          </TableHeader>
+          <TableBody>
+            {table.getRowModel().rows?.length ? (
+              table.getRowModel().rows.map((row) => (
+                <TableRow
+                  key={row.id}
+                  data-state={row.getIsSelected() && 'selected'}
+                  className={row.getIsSelected() ? 'bg-muted/50' : ''}
+                >
+                  {row.getVisibleCells().map((cell) => (
+                    <TableCell key={cell.id}>
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            ) : (
+              <TableRow>
+                <TableCell colSpan={columns.length} className='text-center text-muted-foreground py-8'>
+                  No hay sesiones registradas
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      {/* Controles de paginación */}
+      {showPaginationControls && (
+        <div className='flex items-center justify-between space-x-2 py-4'>
+          <div className='flex-1 text-sm text-muted-foreground'>
+            {table.getFilteredSelectedRowModel().rows.length > 0 && (
+              <span>
+                {table.getFilteredSelectedRowModel().rows.length} de{' '}
+                {table.getFilteredRowModel().rows.length} sesión(es) seleccionada(s).
+              </span>
+            )}
+          </div>
+          <div className='flex items-center gap-2'>
+            <span className='text-sm text-muted-foreground'>
+              {table.getState().pagination.pageIndex * table.getState().pagination.pageSize + 1}-
+              {Math.min(
+                (table.getState().pagination.pageIndex + 1) * table.getState().pagination.pageSize,
+                table.getFilteredRowModel().rows.length
+              )}{' '}
+              de {table.getFilteredRowModel().rows.length} sesiones
+            </span>
+            <div className='space-x-2'>
+              <Button
+                variant='outline'
+                size='sm'
+                onClick={() => table.previousPage()}
+                disabled={!table.getCanPreviousPage()}
+              >
+                Anterior
+              </Button>
+              <Button
+                variant='outline'
+                size='sm'
+                onClick={() => table.nextPage()}
+                disabled={!table.getCanNextPage()}
+              >
+                Siguiente
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

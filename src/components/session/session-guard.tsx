@@ -48,16 +48,23 @@ export function SessionGuard({ children }: SessionGuardProps) {
             if (typeof window !== 'undefined' && isNative()) {
               const result = await startUserSessionClient(user.id, branchIdToUse);
               if (!result.success) {
-                console.error('Error al crear sesión de usuario:', result.error);
+                console.error('[SessionGuard] Error al crear sesión de usuario:', result.error);
+                console.error('[SessionGuard] userId:', user.id, 'branchId:', branchIdToUse);
+              } else {
+                console.log('[SessionGuard] Sesión creada exitosamente:', result.sessionId);
               }
             } else {
               const result = await startUserSession(user.id, branchIdToUse);
               if (!result.success) {
-                console.error('Error al crear sesión de usuario:', result.error);
+                console.error('[SessionGuard] Error al crear sesión de usuario:', result.error);
+                console.error('[SessionGuard] userId:', user.id, 'branchId:', branchIdToUse);
+              } else {
+                console.log('[SessionGuard] Sesión creada exitosamente:', result.sessionId);
               }
             }
           } catch (error) {
-            console.error('Error al crear sesión de usuario:', error);
+            console.error('[SessionGuard] Error inesperado al crear sesión de usuario:', error);
+            console.error('[SessionGuard] userId:', user.id, 'branchId:', branchIdToUse);
             // No bloquear el acceso si falla la creación de sesión
           } finally {
             setIsChecking(false);

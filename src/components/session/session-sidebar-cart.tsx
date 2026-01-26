@@ -19,6 +19,7 @@ import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel, FieldSet
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import { Spinner } from "../ui/spinner";
 import { DotLottieReact } from "@lottiefiles/dotlottie-react";
+import cardLottieUrl from "@/assets/card.lottie?url";
 import { SidebarContent, SidebarFooter } from "../ui/sidebar";
 import { Drawer, DrawerClose, DrawerContent, DrawerFooter, DrawerHeader, DrawerTitle, DrawerTrigger } from "../ui/drawer";
 import { useQueryClient } from "@tanstack/react-query";
@@ -281,7 +282,7 @@ export function SessionCart() {
               <div className="p-4">
                 <div className="w-full h-44">
                   <DotLottieReact
-                    src="/card.lottie"
+                    src={cardLottieUrl}
                     loop
                     autoplay
                     style={{ width: '100%', height: '100%' }}
@@ -300,18 +301,18 @@ export function SessionCart() {
                   </Field>
                   <FieldSet>
                     <FieldLabel htmlFor="payment-method-p8w">Método de pago</FieldLabel>
-                    <FieldDescription>Selecciona el método de pago</FieldDescription>
                     <RadioGroup 
                       value={paymentMethod}
                       onValueChange={(value) => setPaymentMethod(value as PaymentMethod)}
                       disabled={createSaleMutation.isPending}
+                      className="grid grid-cols-2 gap-4"
                     >
                       <FieldLabel htmlFor="cash-r2h">
                         <Field orientation="horizontal">
                           <FieldContent>
                             <FieldTitle>Efectivo</FieldTitle>
                             <FieldDescription>
-                              Cobro en efectivo PEN.
+                              Cobro en PEN
                             </FieldDescription>
                           </FieldContent>
                           <RadioGroupItem value="cash" id="cash-r2h" />

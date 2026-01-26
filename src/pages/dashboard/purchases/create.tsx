@@ -25,6 +25,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandItem, CommandInput, CommandList } from "@/components/ui/command";
 import { Calendar } from "@/components/ui/calendar";
 import { Label } from "@/components/ui/label";
+import { InputGroup, InputGroupAddon, InputGroupText, InputGroupInput, InputGroupButton } from "@/components/ui/input-group";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
+import { InformationCircleIcon } from "@hugeicons/core-free-icons";
 
 // Helper function para convertir Date a string YYYY-MM-DD usando hora local
 const formatDateToLocalString = (date: Date): string => {
@@ -453,7 +456,7 @@ export function CreatePurchasePage() {
                       <HugeiconsIcon icon={ChevronsUpDown} strokeWidth={2} className="ml-auto" />
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent className="p-0 w-96">
+                  <PopoverContent className="p-0 w-96 overflow-hidden">
                     <Command>
                       <CommandInput
                         placeholder="Buscar o crear proveedor..."
@@ -722,7 +725,7 @@ export function CreatePurchasePage() {
                       <HugeiconsIcon icon={ChevronsUpDown} strokeWidth={2} className="ml-auto" />
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent className="p-0 w-96">
+                  <PopoverContent className="p-0 min-w-116 max-w-116">
                     <Command className="w-full">
                       <CommandInput
                         placeholder="Buscar producto por nombre, marca..."
@@ -991,19 +994,40 @@ export function CreatePurchasePage() {
             </Field>
             <Field>
               <FieldLabel>Teléfono</FieldLabel>
-              <Input
-                type="tel"
-                placeholder="Teléfono del proveedor (9 caracteres)"
-                value={newSupplierForm.phone}
-                onChange={(e) => {
-                  const value = e.target.value.replace(/\D/g, ''); // Solo números
-                  if (value.length <= 9) {
-                    setNewSupplierForm({ ...newSupplierForm, phone: value });
-                  }
-                }}
-                maxLength={9}
-                disabled={isCreatingSupplier}
-              />
+              <InputGroup>
+                <InputGroupAddon>
+                  <InputGroupText>+51</InputGroupText>
+                </InputGroupAddon>
+                <InputGroupInput 
+                  placeholder="000 000 000" 
+                  type="tel" 
+                  maxLength={9}
+                  value={newSupplierForm.phone} 
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/\D/g, ''); // Solo números
+                    if (value.length <= 9) {
+                      setNewSupplierForm({ ...newSupplierForm, phone: value });
+                    }
+                  }} 
+                  disabled={isCreatingSupplier}
+                />
+                <InputGroupAddon align="inline-end">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <InputGroupButton
+                        variant="ghost"
+                        aria-label="Info"
+                        size="icon-xs"
+                      >
+                        <HugeiconsIcon icon={InformationCircleIcon} strokeWidth={2} />
+                      </InputGroupButton>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>El número de teléfono del proveedor</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </InputGroupAddon>
+              </InputGroup>
             </Field>
             <Field>
               <FieldLabel>Dirección</FieldLabel>

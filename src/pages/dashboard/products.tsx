@@ -22,54 +22,119 @@ import { LoadingOverlay } from '@/components/loading-overlay';
 import { useProducts, useSelectedBranch } from '@/hooks';
 import { HugeiconsIcon } from "@hugeicons/react";
 import { SearchIcon, PackageOutOfStockIcon, DeleteIcon } from "@hugeicons/core-free-icons";
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useEffect, useRef, useLayoutEffect } from 'react';
 import type { ProductWithPresentations } from '@/types';
 import { CreateReportDialog } from '@/components/dashboard/products/create-report-dialog';
 import { cn } from '@/lib/utils';
 
 export function ProductsPage() {
   const { selectedBranch, isLoading: branchLoading, branches } = useSelectedBranch();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const cursorPositionRef = useRef<number | null>(null);
+  const wasFocusedRef = useRef(false);
+  
+  // Preservar el estado del input antes de re-renders
+  useLayoutEffect(() => {
+    const input = searchInputRef.current;
+    if (input) {
+      wasFocusedRef.current = document.activeElement === input;
+      cursorPositionRef.current = input.selectionStart;
+    }
+  });
+
+  // Restaurar el foco y posición del cursor después de re-renders
+  useLayoutEffect(() => {
+    const input = searchInputRef.current;
+    if (input && wasFocusedRef.current) {
+      input.focus();
+      if (cursorPositionRef.current !== null) {
+        input.setSelectionRange(cursorPositionRef.current, cursorPositionRef.current);
+      }
+    }
+  });
+  
+  // Debounce search query para evitar demasiadas requests
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchQuery);
+    }, 300); // Debounce de 300ms
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  // Manejar cambios en el input preservando el foco
+  const handleSearchChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.target;
+    cursorPositionRef.current = input.selectionStart;
+    wasFocusedRef.current = document.activeElement === input;
+    setSearchQuery(e.target.value);
+  }, []);
+
+  // Prevenir navegación del navegador/Tauri cuando se presiona Backspace en el input
+  const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
+    // Si se presiona Backspace, prevenir la navegación del navegador/Tauri
+    if (e.key === 'Backspace') {
+      const input = e.currentTarget;
+      const hasText = input.value.length > 0;
+      const cursorAtStart = input.selectionStart === 0 && input.selectionEnd === 0;
+      
+      // Si hay texto o el cursor no está al inicio, prevenir la navegación
+      if (hasText || !cursorAtStart) {
+        e.stopPropagation();
+      }
+    }
+  }, []);
+
+  // Cargar productos filtrados por búsqueda (para mostrar en la tabla)
   const { 
-    data: products = [], 
+    data: productsData, 
     isLoading: productsLoading,
     isPending: productsPending,
     isFetching: productsFetching,
     isError: productsError,
     error: productsErrorData,
-  } = useProducts(selectedBranch?.id);
+  } = useProducts(selectedBranch?.id, {
+    search: debouncedSearch || undefined,
+    // No pasar page ni limit - cargar todos los productos filtrados
+    // La paginación se hará en el cliente
+  });
 
-  // const [drawerOpen, setDrawerOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
+  // Cargar productos sin búsqueda para saber si hay productos en el inventario
+  const { 
+    data: allProductsData,
+  } = useProducts(selectedBranch?.id, {
+    // Sin búsqueda - solo para verificar si hay productos en el inventario
+  });
+
+  const products = productsData?.products || [];
+  const allProducts = allProductsData?.products || [];
+  
+  // Determinar si hay productos en el inventario (independientemente de la búsqueda)
+  const hasProductsInInventory = allProducts.length > 0;
+
   const [brandFilter] = useState<string>('all');
   const [selectedProductIds, setSelectedProductIds] = useState<string[]>([]);
   const [selectedProducts, setSelectedProducts] = useState<ProductWithPresentations[]>([]);
   const [deleteProductsDialogOpen, setDeleteProductsDialogOpen] = useState(false);
 
-  // Estado de carga: 
-  // - Si está cargando el branch, mostrar loading
-  // - Si hay branch pero los productos están pendientes o cargando, mostrar loading
-  // En React Query v5, isPending es true cuando la query está ejecutándose inicialmente
-  // isLoading solo es true cuando no hay datos y está cargando
+  // Estado de carga simplificado
   const hasValidBranch = selectedBranch && selectedBranch.id;
   const isLoading = Boolean(branchLoading || (hasValidBranch && (productsPending || productsLoading)));
   const isUpdatingData = productsFetching && !productsPending && !productsLoading;
-  
-  // Si no hay branch pero ya terminó de cargar, mostrar mensaje apropiado
-  const hasNoBranch = !branchLoading && !hasValidBranch;
 
+  // Filtrar por marca en el cliente (la búsqueda ya se hace en el servidor)
   const filteredProducts = useMemo(() => {
     return products.filter((product) => {
-      const matchesSearch =
-        searchQuery === '' ||
-        product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        product.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        product.brand?.toLowerCase().includes(searchQuery.toLowerCase());
-
       const matchesBrand = brandFilter === 'all' || product.brand === brandFilter;
-
-      return matchesSearch && matchesBrand;
+      return matchesBrand;
     });
-  }, [products, searchQuery, brandFilter]);
+  }, [products, brandFilter]);
+
+  // Verificar si todos los productos están seleccionados
+  const allProductsSelected = useMemo(() => {
+    return filteredProducts.length > 0 && selectedProductIds.length === filteredProducts.length;
+  }, [filteredProducts.length, selectedProductIds.length]);
 
   const handleSelectionChange = useCallback((ids: string[], selectedProducts: ProductWithPresentations[]) => {
     setSelectedProductIds(ids);
@@ -83,67 +148,22 @@ export function ProductsPage() {
   const handleBulkDeleteSuccess = () => {
     setSelectedProductIds([]);
     setSelectedProducts([]);
-    // TanStack Query invalidará automáticamente las queries
   };
 
-  // Si no hay branch después de cargar, mostrar mensaje
-  if (hasNoBranch) {
-    return (
-      <div className='p-6 container mx-auto'>
-        <div className='py-24'>
-          <Empty>
-            <EmptyHeader>
-              <EmptyMedia variant='icon'>
-                <HugeiconsIcon icon={PackageOutOfStockIcon} strokeWidth={2} />
-              </EmptyMedia>
-              <EmptyTitle>No hay negocio seleccionado</EmptyTitle>
-              <EmptyDescription>
-                {branches.length > 0 
-                  ? `Tu negocio está disponible. Por favor, espera un momento mientras se cargan los productos.`
-                  : 'No tienes un negocio asociado. Contacta al administrador o crea un negocio si eres el propietario.'}
-              </EmptyDescription>
-            </EmptyHeader>
-          </Empty>
-        </div>
-      </div>
-    );
-  }
-
-  // Mostrar error si hay uno y el branch ya está cargado
-  if (!branchLoading && hasValidBranch && productsError && !productsPending && !productsLoading) {
-    return (
-      <div className='p-6 container mx-auto'>
-        <div className='py-24'>
-          <Empty>
-            <EmptyHeader>
-              <EmptyMedia variant='icon'>
-                <HugeiconsIcon icon={PackageOutOfStockIcon} strokeWidth={2} />
-              </EmptyMedia>
-              <EmptyTitle>Error al cargar productos</EmptyTitle>
-              <EmptyDescription>
-                {productsErrorData instanceof Error 
-                  ? productsErrorData.message 
-                  : 'Ocurrió un error al cargar los productos. Por favor, intenta de nuevo.'}
-              </EmptyDescription>
-            </EmptyHeader>
-          </Empty>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className='p-6 container mx-auto'>
+    <>
       <LoadingOverlay isLoading={isLoading} />
       {!isLoading && (
-        <div className='space-y-4'>
-          <div className={cn('flex justify-between gap-4', products.length == 0 && 'hidden')}>
+        <div className='h-dvh container mx-auto p-6 flex flex-col space-y-4 overflow-y-scroll'>
+          <div className={cn('flex justify-between gap-4', !hasProductsInInventory && 'hidden')}>
             <div className='flex items-center gap-2'>
               <InputGroup className='w-96'>
                 <InputGroupInput
+                  ref={searchInputRef}
                   placeholder='Buscar productos...'
                   value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
+                  onChange={handleSearchChange}
+                  onKeyDown={handleKeyDown}
                   disabled={isUpdatingData}
                 />
                 <InputGroupAddon>
@@ -167,7 +187,9 @@ export function ProductsPage() {
                   size='sm'
                 >
                   <HugeiconsIcon icon={DeleteIcon} strokeWidth={2} />
-                  Eliminar {selectedProductIds.length} producto(s)
+                  {allProductsSelected 
+                    ? `Eliminar todos los productos (${selectedProductIds.length})`
+                    : `Eliminar ${selectedProductIds.length} producto(s)`}
                 </Button>
               ) : (
                 <>
@@ -181,8 +203,40 @@ export function ProductsPage() {
               )}
             </div>
           </div>
-          {filteredProducts.length === 0 ? (
-            <div className='h-dvh flex items-center justify-center'>
+          {productsError ? (
+            <div className='flex-1 flex items-center justify-center'>
+              <Empty>
+                <EmptyHeader>
+                  <EmptyMedia variant='icon'>
+                    <HugeiconsIcon icon={PackageOutOfStockIcon} strokeWidth={2} />
+                  </EmptyMedia>
+                  <EmptyTitle>Error al cargar productos</EmptyTitle>
+                  <EmptyDescription>
+                    {productsErrorData instanceof Error 
+                      ? productsErrorData.message 
+                      : 'Ocurrió un error. Por favor, intenta de nuevo.'}
+                  </EmptyDescription>
+                </EmptyHeader>
+              </Empty>
+            </div>
+          ) : !hasValidBranch ? (
+            <div className='flex-1 flex items-center justify-center'>
+              <Empty>
+                <EmptyHeader>
+                  <EmptyMedia variant='icon'>
+                    <HugeiconsIcon icon={PackageOutOfStockIcon} strokeWidth={2} />
+                  </EmptyMedia>
+                  <EmptyTitle>No hay negocio seleccionado</EmptyTitle>
+                  <EmptyDescription>
+                    {branches.length > 0 
+                      ? 'Espera un momento mientras se cargan los productos.'
+                      : 'No tienes un negocio asociado. Contacta al administrador.'}
+                  </EmptyDescription>
+                </EmptyHeader>
+              </Empty>
+            </div>
+          ) : filteredProducts.length === 0 ? (
+            <div className='flex-1 flex items-center justify-center'>
               <Empty>
                 <EmptyHeader>
                   <EmptyMedia variant='icon'>
@@ -195,13 +249,13 @@ export function ProductsPage() {
                   </EmptyTitle>
                   <EmptyDescription>
                     {searchQuery || brandFilter !== 'all'
-                      ? 'Intenta ajustar los filtros de búsqueda'
+                      ? 'Intenta buscar uno diferente o crear uno nuevo'
                       : 'Crea tu primer producto para esta sucursal'}
                   </EmptyDescription>
                 </EmptyHeader>
                 <EmptyContent>
                   <div className='flex items-center gap-2'>
-                    <ImportProductsDialog />
+                    {!hasProductsInInventory && <ImportProductsDialog />}
                     <CreateProductDialog />
                   </div>
                 </EmptyContent>
@@ -213,7 +267,7 @@ export function ProductsPage() {
                 <div className='absolute inset-0 bg-background/50 backdrop-blur-[1px] z-10 rounded-lg' />
               )}
               <ProductsTable 
-                products={filteredProducts} 
+                products={filteredProducts}
                 onProductUpdated={() => {}}
                 onSelectionChange={handleSelectionChange}
                 onBulkDelete={handleBulkDelete}
@@ -222,8 +276,6 @@ export function ProductsPage() {
           )}
         </div>
       )}
-
-      {/* Diálogo de eliminación múltiple */}
       <DeleteProductsDialog
         productIds={selectedProductIds}
         productNames={selectedProducts.map((p) => p.name)}
@@ -231,6 +283,6 @@ export function ProductsPage() {
         onOpenChange={setDeleteProductsDialogOpen}
         onSuccess={handleBulkDeleteSuccess}
       />
-    </div>
+    </>
   );
 }

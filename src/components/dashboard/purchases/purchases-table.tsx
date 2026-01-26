@@ -225,6 +225,9 @@ export function PurchasesTable({
     [onReceivePurchase, onCancelPurchase, onViewDetails, isReceiving, isCancelling, isDownloading]
   );
 
+  // Mostrar controles cuando hay 30+ pedidos
+  const showPaginationControls = purchases.length >= 30;
+
   const table = useReactTable({
     data: purchases,
     columns,
@@ -285,6 +288,48 @@ export function PurchasesTable({
           </TableBody>
         </Table>
       </div>
+
+      {/* Controles de paginación */}
+      {showPaginationControls && (
+        <div className='flex items-center justify-between space-x-2 py-4'>
+          <div className='flex-1 text-sm text-muted-foreground'>
+            {table.getFilteredSelectedRowModel().rows.length > 0 && (
+              <span>
+                {table.getFilteredSelectedRowModel().rows.length} de{' '}
+                {table.getFilteredRowModel().rows.length} pedido(s) seleccionado(s).
+              </span>
+            )}
+          </div>
+          <div className='flex items-center gap-2'>
+            <span className='text-sm text-muted-foreground'>
+              {table.getState().pagination.pageIndex * table.getState().pagination.pageSize + 1}-
+              {Math.min(
+                (table.getState().pagination.pageIndex + 1) * table.getState().pagination.pageSize,
+                table.getFilteredRowModel().rows.length
+              )}{' '}
+              de {table.getFilteredRowModel().rows.length} pedidos
+            </span>
+            <div className='space-x-2'>
+              <Button
+                variant='outline'
+                size='sm'
+                onClick={() => table.previousPage()}
+                disabled={!table.getCanPreviousPage()}
+              >
+                Anterior
+              </Button>
+              <Button
+                variant='outline'
+                size='sm'
+                onClick={() => table.nextPage()}
+                disabled={!table.getCanNextPage()}
+              >
+                Siguiente
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -72,6 +72,8 @@ export const queryKeys = {
 
   // Sessions
   sessions: {
+    all: ['sessions'] as const,
+    byBranch: (branchId?: string) => branchId ? ['sessions', 'branch', branchId] as const : ['sessions', 'all'] as const,
     sales: (userId: string, branchId: string) => ['sessions', 'sales', userId, branchId] as const,
     active: (userId: string, branchId: string) => ['sessions', 'active', userId, branchId] as const,
   },
