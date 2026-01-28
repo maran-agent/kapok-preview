@@ -137,11 +137,11 @@ export function DashboardPage() {
   }, [purchases]);
 
   const lowStockProducts = useMemo(() => {
-    return products.filter((p: any) => (p.stock || 0) > 0 && (p.stock || 0) <= 10).length;
+    return (products as any[]).filter((p: any) => (p.stock || 0) > 0 && (p.stock || 0) <= 10).length;
   }, [products]);
 
   const outOfStockProducts = useMemo(() => {
-    return products.filter((p: any) => (p.stock || 0) === 0).length;
+    return (products as any[]).filter((p: any) => (p.stock || 0) === 0).length;
   }, [products]);
 
   // Only define metrics and chart functions when stats exists

@@ -71,6 +71,11 @@ impl DatabaseState {
             conn.execute("PRAGMA foreign_keys = ON", [])
                 .map_err(|e| format!("Could not enable foreign keys: {}", e))?;
             
+            // Optimización puntual para Windows: aumentar cache size
+            // Esto mejora significativamente el rendimiento en Windows sin riesgos
+            conn.execute("PRAGMA cache_size = -8192", [])
+                .unwrap_or_default(); // Ignorar errores, no crítico
+            
             *conn_opt = Some(conn);
         }
         

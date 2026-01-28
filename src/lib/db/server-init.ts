@@ -66,6 +66,12 @@ export function initializeServerDatabase(): Database.Database {
     serverDbInstance = new Database(dbPath);
     serverDbInstance.pragma('journal_mode = WAL');
     serverDbInstance.pragma('foreign_keys = ON');
+    // Optimización puntual para Windows: aumentar cache size
+    try {
+      serverDbInstance.pragma('cache_size = -8192'); // 8MB cache
+    } catch (e) {
+      // Ignorar errores, no crítico
+    }
     
     // Inicializar esquema si es necesario
     initializeSchema(serverDbInstance);

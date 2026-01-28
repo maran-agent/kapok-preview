@@ -29,6 +29,21 @@ const config = defineConfig({
     outDir: 'dist',
     minify: 'esbuild',
     chunkSizeWarningLimit: 1000,
+    assetsInclude: ['**/*.lottie'],
+    rollupOptions: {
+      output: {
+        assetFileNames: (assetInfo) => {
+          // Preservar nombres de archivos .lottie para que se puedan encontrar en Windows
+          // Usar hash solo para cache busting, pero mantener el nombre base
+          if (assetInfo.name && assetInfo.name.endsWith('.lottie')) {
+            return 'assets/[name]-[hash][extname]';
+          }
+          return 'assets/[name]-[hash][extname]';
+        },
+      },
+    },
+    // Asegurar que los assets se copien correctamente
+    copyPublicDir: true,
   },
 })
 

@@ -20,6 +20,9 @@ import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import { Spinner } from "../ui/spinner";
 import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 import cardLottieUrl from "@/assets/card.lottie?url";
+import { useEffect, useState } from "react";
+import { convertFileSrc } from "@tauri-apps/api/core";
+import { isNative } from "@/lib/native";
 import { SidebarContent, SidebarFooter } from "../ui/sidebar";
 import { Drawer, DrawerClose, DrawerContent, DrawerFooter, DrawerHeader, DrawerTitle, DrawerTrigger } from "../ui/drawer";
 import { useQueryClient } from "@tanstack/react-query";
@@ -35,6 +38,33 @@ export function SessionCart() {
   const [openConfirmSaleDialog, setOpenConfirmSaleDialog] = useState(false);
   const { user, isLoading: isUserLoading } = useUser();
   const queryClient = useQueryClient();
+  
+  // Fix para Windows: asegurar que la URL del lottie funcione en producción
+  const [lottieUrl, setLottieUrl] = useState(cardLottieUrl);
+  
+  useEffect(() => {
+    // En producción con Tauri en Windows, las rutas relativas pueden no funcionar
+    if (typeof window !== 'undefined' && isNative()) {
+      // Si la URL es relativa, convertirla a absoluta usando la base URL actual
+      if (cardLottieUrl && (cardLottieUrl.startsWith('/') || cardLottieUrl.startsWith('./'))) {
+        // Obtener la base URL actual (en producción será algo como tauri://localhost)
+        const baseUrl = window.location.origin;
+        // Construir la URL absoluta
+        const finalUrl = cardLottieUrl.startsWith('/') 
+          ? `${baseUrl}${cardLottieUrl}` 
+          : `${baseUrl}/${cardLottieUrl.replace('./', '')}`;
+        setLottieUrl(finalUrl);
+      } else if (cardLottieUrl && !cardLottieUrl.startsWith('http') && !cardLottieUrl.startsWith('tauri://')) {
+        // Si es una ruta relativa sin prefijo, agregar la base URL
+        const baseUrl = window.location.origin;
+        setLottieUrl(`${baseUrl}/${cardLottieUrl}`);
+      } else {
+        setLottieUrl(cardLottieUrl);
+      }
+    } else {
+      setLottieUrl(cardLottieUrl);
+    }
+  }, []);
 
   // Función helper para obtener el precio del producto según la presentación seleccionada (memoizada)
   const getProductPrice = useCallback((product: CartProduct) => {
@@ -282,7 +312,7 @@ export function SessionCart() {
               <div className="p-4">
                 <div className="w-full h-44">
                   <DotLottieReact
-                    src={cardLottieUrl}
+                    src={lottieUrl}
                     loop
                     autoplay
                     style={{ width: '100%', height: '100%' }}

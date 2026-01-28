@@ -1210,19 +1210,30 @@ export async function getProductsClient(
       queryOne<{ total: number }>(countSql, countParams),
     ]);
 
-    // Para cada producto, obtener sus presentaciones
-    const productsWithPresentations = await Promise.all(
-      (products || []).map(async (product: any) => {
-        const presentations = await query<any>(
-          `SELECT * FROM product_presentations WHERE product_id = ? AND is_active = 1`,
-          [product.id]
-        );
-        return {
-          ...product,
-          product_presentations: presentations || [],
-        };
-      })
-    );
+    // Optimización: Obtener todas las presentaciones en una sola query (evita N+1)
+    const productIds = (products || []).map((p: any) => p.id);
+    const presentationsMap = new Map<string, any[]>();
+    
+    if (productIds.length > 0) {
+      const placeholders = productIds.map(() => '?').join(',');
+      const allPresentations = await query<any>(
+        `SELECT * FROM product_presentations WHERE product_id IN (${placeholders}) AND is_active = 1`,
+        productIds
+      );
+      
+      for (const presentation of allPresentations || []) {
+        const productId = presentation.product_id;
+        if (!presentationsMap.has(productId)) {
+          presentationsMap.set(productId, []);
+        }
+        presentationsMap.get(productId)!.push(presentation);
+      }
+    }
+
+    const productsWithPresentations = (products || []).map((product: any) => ({
+      ...product,
+      product_presentations: presentationsMap.get(product.id) || [],
+    }));
 
     const total = countResult?.total || 0;
 
