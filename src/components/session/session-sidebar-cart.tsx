@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { useCart } from "../providers/cart-provider";
 import { useBranch } from "../providers/branch-provider";
 import { useUser } from "../providers/user-provider";
@@ -20,8 +20,7 @@ import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import { Spinner } from "../ui/spinner";
 import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 import cardLottieUrl from "@/assets/card.lottie?url";
-import { useEffect, useState } from "react";
-import { convertFileSrc } from "@tauri-apps/api/core";
+import { useEffect } from "react";
 import { isNative } from "@/lib/native";
 import { SidebarContent, SidebarFooter } from "../ui/sidebar";
 import { Drawer, DrawerClose, DrawerContent, DrawerFooter, DrawerHeader, DrawerTitle, DrawerTrigger } from "../ui/drawer";
@@ -38,10 +37,10 @@ export function SessionCart() {
   const [openConfirmSaleDialog, setOpenConfirmSaleDialog] = useState(false);
   const { user, isLoading: isUserLoading } = useUser();
   const queryClient = useQueryClient();
-  
+
   // Fix para Windows: asegurar que la URL del lottie funcione en producción
   const [lottieUrl, setLottieUrl] = useState(cardLottieUrl);
-  
+
   useEffect(() => {
     // En producción con Tauri en Windows, las rutas relativas pueden no funcionar
     if (typeof window !== 'undefined' && isNative()) {
@@ -50,8 +49,8 @@ export function SessionCart() {
         // Obtener la base URL actual (en producción será algo como tauri://localhost)
         const baseUrl = window.location.origin;
         // Construir la URL absoluta
-        const finalUrl = cardLottieUrl.startsWith('/') 
-          ? `${baseUrl}${cardLottieUrl}` 
+        const finalUrl = cardLottieUrl.startsWith('/')
+          ? `${baseUrl}${cardLottieUrl}`
           : `${baseUrl}/${cardLottieUrl.replace('./', '')}`;
         setLottieUrl(finalUrl);
       } else if (cardLottieUrl && !cardLottieUrl.startsWith('http') && !cardLottieUrl.startsWith('tauri://')) {
@@ -114,21 +113,21 @@ export function SessionCart() {
     const items = cart.map((item) => {
       const price = getProductPrice(item);
       const selectedPresentation = getSelectedPresentation(item);
-      
+
       // Obtener el ID de la presentación
       let presentationId = item.selectedPresentationId;
       if (!presentationId && item.presentations.length > 0) {
         // Si no hay presentación seleccionada pero hay presentaciones disponibles, usar la primera
         presentationId = item.presentations[0].id;
       }
-      
+
       // Validar que tengamos un ID de presentación válido
       if (!presentationId) {
         throw new Error(`El producto "${item.name}" no tiene una presentación válida`);
       }
-      
+
       const presentationUnits = selectedPresentation?.units || 1;
-      
+
       return {
         productId: item.id,
         productPresentationId: presentationId,
@@ -166,7 +165,7 @@ export function SessionCart() {
           items: result.saleData.items,
           total: result.saleData.total,
         };
-        
+
         // Imprimir automáticamente la boleta
         try {
           const printingToast = toast.loading("Imprimiendo boleta...");
@@ -200,8 +199,8 @@ export function SessionCart() {
       // No activar atajos si el usuario está escribiendo en un input o textarea
       const target = e.target as HTMLElement;
       if (
-        target.tagName === 'INPUT' || 
-        target.tagName === 'TEXTAREA' || 
+        target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
         target.isContentEditable
       ) {
         return;
@@ -214,7 +213,7 @@ export function SessionCart() {
           setOpenConfirmSaleDialog(true);
         }
       }
-      
+
       // Command/Control + L para "Confirmar venta"
       if ((e.metaKey || e.ctrlKey) && (e.key === 'l' || e.key === 'L')) {
         e.preventDefault();
@@ -240,35 +239,35 @@ export function SessionCart() {
       <SidebarContent className="flex-1 overflow-hidden p-2">
         <div className={cn("flex-1 pb-4", !cart.length && "flex items-center justify-center")}>
           <ItemGroup className={cn("gap-4 overflow-y-scroll", cart.length == 0 && "hidden")}>
-              {cart.map((cartItem) => {
-                const selectedPresentation = getSelectedPresentation(cartItem);
-                const currentPrice = getProductPrice(cartItem);
-                
-                // Calcular stock efectivo basado en las unidades de la presentación
-                const presentationUnits = selectedPresentation?.units || 1;
-                const maxStock = Math.floor(cartItem.stock / presentationUnits);
-                
-                const subtotal = currentPrice * cartItem.quantity;
-                
-                // Helper para obtener la presentación por defecto (unidad primero)
-                const getDefaultPresentationId = () => {
-                  if (cartItem.selectedPresentationId) {
-                    return cartItem.selectedPresentationId;
-                  }
-                  // Buscar "unidad" primero
-                  const unidadPresentation = cartItem.presentations.find(
-                    (p: CartProduct['presentations'][0]) => p.variant.toLowerCase() === 'unidad'
-                  );
-                  return unidadPresentation?.id || cartItem.presentations[0]?.id;
-                };
-              
+            {cart.map((cartItem) => {
+              const selectedPresentation = getSelectedPresentation(cartItem);
+              const currentPrice = getProductPrice(cartItem);
+
+              // Calcular stock efectivo basado en las unidades de la presentación
+              const presentationUnits = selectedPresentation?.units || 1;
+              const maxStock = Math.floor(cartItem.stock / presentationUnits);
+
+              const subtotal = currentPrice * cartItem.quantity;
+
+              // Helper para obtener la presentación por defecto (unidad primero)
+              const getDefaultPresentationId = () => {
+                if (cartItem.selectedPresentationId) {
+                  return cartItem.selectedPresentationId;
+                }
+                // Buscar "unidad" primero
+                const unidadPresentation = cartItem.presentations.find(
+                  (p: CartProduct['presentations'][0]) => p.variant.toLowerCase() === 'unidad'
+                );
+                return unidadPresentation?.id || cartItem.presentations[0]?.id;
+              };
+
               return (
-                <CartItem 
-                  cartItem={cartItem} 
-                  removeFromCart={removeFromCart} 
+                <CartItem
+                  cartItem={cartItem}
+                  removeFromCart={removeFromCart}
                   selectedPresentation={selectedPresentation || null}
-                  updateQuantity={updateQuantity} 
-                  updatePresentation={updatePresentation} 
+                  updateQuantity={updateQuantity}
+                  updatePresentation={updatePresentation}
                   key={cartItem.id}
                   getDefaultPresentationId={getDefaultPresentationId}
                   presentationUnits={presentationUnits}
@@ -321,9 +320,9 @@ export function SessionCart() {
                 <FieldGroup>
                   <Field>
                     <FieldLabel>Cliente</FieldLabel>
-                    <Input 
-                      type="text" 
-                      placeholder="Nombre del cliente o RUC" 
+                    <Input
+                      type="text"
+                      placeholder="Nombre del cliente o RUC"
                       value={customer}
                       onChange={(e) => setCustomer(e.target.value)}
                       disabled={createSaleMutation.isPending}
@@ -331,7 +330,7 @@ export function SessionCart() {
                   </Field>
                   <FieldSet>
                     <FieldLabel htmlFor="payment-method-p8w">Método de pago</FieldLabel>
-                    <RadioGroup 
+                    <RadioGroup
                       value={paymentMethod}
                       onValueChange={(value) => setPaymentMethod(value as PaymentMethod)}
                       disabled={createSaleMutation.isPending}
@@ -364,8 +363,8 @@ export function SessionCart() {
                 </FieldGroup>
               </div>
               <DrawerFooter>
-                <Button 
-                  variant="default" 
+                <Button
+                  variant="default"
                   onClick={() => {
                     handleConfirmSale();
                     setOpenConfirmSaleDialog(false);

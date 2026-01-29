@@ -29,7 +29,6 @@ const config = defineConfig({
     outDir: 'dist',
     minify: 'esbuild',
     chunkSizeWarningLimit: 1000,
-    assetsInclude: ['**/*.lottie'],
     rollupOptions: {
       output: {
         assetFileNames: (assetInfo) => {
