@@ -23,7 +23,7 @@ import { formatCurrency } from '@/lib/currency';
 import { Button } from '@/components/ui/button';
 import { HugeiconsIcon } from "@hugeicons/react";
 import { MoreHorizontalIcon, DeleteIcon, CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
-import { useState, useMemo, useEffect, useRef } from 'react';
+import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -80,7 +80,7 @@ function formatDate(dateString: string | null): string {
 
 function formatDuration(startedAt: string, closedAt: string | null): string {
   if (!closedAt) return 'En curso';
-  
+
   try {
     const start = new Date(startedAt);
     const end = new Date(closedAt);
@@ -88,7 +88,7 @@ function formatDuration(startedAt: string, closedAt: string | null): string {
     const diffMins = Math.floor(diffMs / 60000);
     const hours = Math.floor(diffMins / 60);
     const mins = diffMins % 60;
-    
+
     if (hours > 0) {
       return `${hours}h ${mins}m`;
     }
@@ -98,13 +98,43 @@ function formatDuration(startedAt: string, closedAt: string | null): string {
   }
 }
 
-export function SessionsTable({ 
-  sessions, 
+export function SessionsTable({
+  sessions,
   onSelectionChange,
   onCloseSession,
   onDeleteSession,
 }: SessionsTableProps) {
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
+
+  // Calcular si todas las sesiones están seleccionadas (no solo las de la página actual)
+  const allSessionsSelected = useMemo(() => {
+    if (sessions.length === 0) return false;
+    const selectedCount = Object.keys(rowSelection).length;
+    return selectedCount === sessions.length;
+  }, [sessions.length, rowSelection]);
+
+  // Calcular si algunas sesiones están seleccionadas
+  const someSessionsSelected = useMemo(() => {
+    const selectedCount = Object.keys(rowSelection).length;
+    return selectedCount > 0 && selectedCount < sessions.length;
+  }, [sessions.length, rowSelection]);
+
+  // Función para seleccionar/deseleccionar todas las sesiones
+  // Usar getCoreRowModel para obtener todas las filas (sin paginación)
+  const toggleSelectAll = useCallback((checked: boolean, table: any) => {
+    if (checked) {
+      // Obtener todas las filas usando getCoreRowModel (antes de la paginación)
+      const allRows = table.getCoreRowModel().flatRows;
+      const allSelected: RowSelectionState = {};
+      allRows.forEach((row: any) => {
+        allSelected[row.id] = true;
+      });
+      setRowSelection(allSelected);
+    } else {
+      // Deseleccionar todos
+      setRowSelection({});
+    }
+  }, []);
 
   const columns = useMemo<ColumnDef<UserSession>[]>(
     () => [
@@ -112,13 +142,10 @@ export function SessionsTable({
         id: 'select',
         header: ({ table }) => (
           <Checkbox
-            checked={
-              table.getIsAllPageRowsSelected() 
-                ? true 
-                : (table.getIsSomePageRowsSelected() ? 'indeterminate' : false)
-            }
-            onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+            checked={allSessionsSelected}
+            onCheckedChange={(checked) => toggleSelectAll(!!checked, table)}
             aria-label='Seleccionar todos'
+            {...(someSessionsSelected && { checked: 'indeterminate' })}
           />
         ),
         cell: ({ row }) => (
@@ -201,7 +228,7 @@ export function SessionsTable({
         cell: ({ row }) => {
           const session = row.original;
           const isClosed = !!session.closed_at;
-          
+
           return (
             <div className='flex justify-end'>
               <DropdownMenu>
@@ -240,7 +267,7 @@ export function SessionsTable({
         enableHiding: false,
       },
     ],
-    [onCloseSession, onDeleteSession]
+    [allSessionsSelected, someSessionsSelected, toggleSelectAll, onCloseSession, onDeleteSession]
   );
 
   // Mostrar controles cuando hay 30+ sesiones
@@ -264,14 +291,20 @@ export function SessionsTable({
     },
   });
 
-  // Calcular selección basada en los IDs reales de filas
+  // Calcular selección basada en los IDs de fila seleccionados
+  // Mapear los IDs de fila a las sesiones reales
   const selectedSessions = useMemo(() => {
     const selectedRowIds = Object.keys(rowSelection);
     if (selectedRowIds.length === 0) return [] as UserSession[];
+
     return selectedRowIds
-      .map((id) => table.getRowModel().rows.find((r) => r.id === id)?.original)
+      .map((rowId) => {
+        // react-table usa índices como IDs por defecto
+        const index = parseInt(rowId);
+        return sessions[index];
+      })
       .filter((s): s is UserSession => !!s);
-  }, [rowSelection, table]);
+  }, [rowSelection, sessions]);
 
   const selectedSessionIds = useMemo(() => selectedSessions.map((s) => s.id), [selectedSessions]);
 

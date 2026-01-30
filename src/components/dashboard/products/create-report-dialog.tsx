@@ -13,7 +13,6 @@ import { isNative } from "@/lib/native";
 import { useUser } from "@/hooks";
 import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
-import { InputGroupAddon, InputGroupButton } from "@/components/ui/input-group";
 
 export function CreateReportDialog() {
   const [open, setOpen] = useState(false);
@@ -46,7 +45,7 @@ export function CreateReportDialog() {
         const blob = new Blob([byteArray], {
           type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         });
-        
+
         // Descargar el archivo
         const url = window.URL.createObjectURL(blob);
         const link = document.createElement('a');
@@ -56,7 +55,7 @@ export function CreateReportDialog() {
         link.click();
         document.body.removeChild(link);
         window.URL.revokeObjectURL(url);
-        
+
         toast.success(
           `Reporte generado correctamente. ${result.productCount || 0} productos exportados.`
         );
@@ -75,15 +74,9 @@ export function CreateReportDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <InputGroupAddon align="inline-end">
-          <InputGroupButton
-            aria-label="Copy"
-            title="Copy"
-            size="icon-xs"
-          >
-            <HugeiconsIcon icon={DownloadIcon} strokeWidth={2} />
-          </InputGroupButton>
-        </InputGroupAddon>
+        <Button variant='outline' size='sm'>
+          Generar reporte
+        </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

@@ -65,10 +65,13 @@ export function TeamPage() {
                 <HugeiconsIcon icon={SearchIcon} strokeWidth={2} />
               </InputGroupAddon>
               <InputGroupInput
-                placeholder='Buscar usuarios...'
+                placeholder='Busqueda...'
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
+              <InputGroupAddon align="inline-end">
+                {users.length} usuarios
+              </InputGroupAddon>
             </InputGroup>
             <CreateUserDialog onSuccess={fetchUsers} />
           </header>

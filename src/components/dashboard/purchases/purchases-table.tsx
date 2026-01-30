@@ -28,7 +28,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import type { PurchaseWithItems } from '@/types';
 import { formatCurrency } from '@/lib/currency';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useCallback } from 'react';
 import { HugeiconsIcon } from "@hugeicons/react";
 import { MoreHorizontalIcon, CheckmarkCircle02Icon, Cancel01Icon, Download01Icon } from "@hugeicons/core-free-icons";
 
@@ -97,20 +97,47 @@ export function PurchasesTable({
   isDownloading = false,
 }: PurchasesTableProps) {
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
-  
+
+  // Calcular si todos los pedidos están seleccionados (no solo los de la página actual)
+  const allPurchasesSelected = useMemo(() => {
+    if (purchases.length === 0) return false;
+    const selectedCount = Object.keys(rowSelection).length;
+    return selectedCount === purchases.length;
+  }, [purchases.length, rowSelection]);
+
+  // Calcular si algunos pedidos están seleccionados
+  const somePurchasesSelected = useMemo(() => {
+    const selectedCount = Object.keys(rowSelection).length;
+    return selectedCount > 0 && selectedCount < purchases.length;
+  }, [purchases.length, rowSelection]);
+
+  // Función para seleccionar/deseleccionar todos los pedidos
+  // Usar getCoreRowModel para obtener todas las filas (sin paginación)
+  const toggleSelectAll = useCallback((checked: boolean, table: any) => {
+    if (checked) {
+      // Obtener todas las filas usando getCoreRowModel (antes de la paginación)
+      const allRows = table.getCoreRowModel().flatRows;
+      const allSelected: RowSelectionState = {};
+      allRows.forEach((row: any) => {
+        allSelected[row.id] = true;
+      });
+      setRowSelection(allSelected);
+    } else {
+      // Deseleccionar todos
+      setRowSelection({});
+    }
+  }, []);
+
   const columns = useMemo<ColumnDef<PurchaseWithItems>[]>(
     () => [
       {
         id: 'select',
         header: ({ table }) => (
           <Checkbox
-            checked={
-              table.getIsAllPageRowsSelected() 
-                ? true 
-                : (table.getIsSomePageRowsSelected() ? 'indeterminate' : false)
-            }
-            onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+            checked={allPurchasesSelected}
+            onCheckedChange={(checked) => toggleSelectAll(!!checked, table)}
             aria-label='Seleccionar todos'
+            {...(somePurchasesSelected && { checked: 'indeterminate' })}
           />
         ),
         cell: ({ row }) => (
@@ -222,7 +249,7 @@ export function PurchasesTable({
         enableHiding: false,
       },
     ],
-    [onReceivePurchase, onCancelPurchase, onViewDetails, isReceiving, isCancelling, isDownloading]
+    [allPurchasesSelected, somePurchasesSelected, toggleSelectAll, onReceivePurchase, onCancelPurchase, onViewDetails, isReceiving, isCancelling, isDownloading]
   );
 
   // Mostrar controles cuando hay 30+ pedidos

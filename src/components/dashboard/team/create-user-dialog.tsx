@@ -32,7 +32,7 @@ import { isNative } from "@/lib/native";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { InformationCircleIcon, PlusSignIcon, CheckmarkCircle02Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
 import { useSelectedBranch, useBusiness, useUser, useDebounce } from '@/hooks';
-import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { InputGroup, InputGroupAddon, InputGroupText, InputGroupButton } from '@/components/ui/input-group';
 import { InputGroupInput } from '@/components/ui/input-group';
 import { Tooltip } from '@/components/ui/tooltip';
@@ -91,9 +91,9 @@ export function CreateUserDialog({ onSuccess }: CreateUserDialogProps) {
     }
 
     const emailToValidate = `${debouncedEmailName.trim()}@${getBusinessDomain(business.name)}`;
-    
+
     const isInTauri = typeof window !== 'undefined' && isNative();
-    
+
     if (debouncedEmailName.trim().length >= 3) {
       if (!isInTauri) {
         // Modo desarrollo: tratar como disponible
@@ -101,9 +101,9 @@ export function CreateUserDialog({ onSuccess }: CreateUserDialogProps) {
         setEmailValidating(false);
         return;
       }
-      
+
       setEmailValidating(true);
-      
+
       validateEmailClient(emailToValidate)
         .then((result) => {
           setEmailAvailable(result.success);
@@ -180,10 +180,10 @@ export function CreateUserDialog({ onSuccess }: CreateUserDialogProps) {
         setEmailAvailable(true);
       } else {
         setEmailValidating(true);
-        
+
         const result = await validateEmailClient(fullEmail);
         setEmailValidating(false);
-        
+
         if (!result.success) {
           toast.error(result.error || 'Este correo ya está registrado');
           return;
@@ -286,25 +286,25 @@ export function CreateUserDialog({ onSuccess }: CreateUserDialogProps) {
                 disabled={isSubmitting}
               />
             </Field>
-            <Field>   
+            <Field>
               <FieldLabel htmlFor='phone'>Teléfono</FieldLabel>
               <InputGroup>
                 <InputGroupAddon>
                   <InputGroupText>+51</InputGroupText>
                 </InputGroupAddon>
-                <InputGroupInput 
-                  placeholder="000 000 000" 
-                  id="phone" 
-                  type="tel" 
+                <InputGroupInput
+                  placeholder="000 000 000"
+                  id="phone"
+                  type="tel"
                   maxLength={9}
-                  value={formData.phone} 
+                  value={formData.phone}
                   onChange={(e) => {
                     const value = e.target.value.replace(/\D/g, ''); // Solo números
                     if (value.length <= 9) {
                       setFormData({ ...formData, phone: value });
                     }
-                  }} 
-                  disabled={isSubmitting} 
+                  }}
+                  disabled={isSubmitting}
                   required
                 />
                 <InputGroupAddon align="inline-end">
@@ -365,6 +365,7 @@ export function CreateUserDialog({ onSuccess }: CreateUserDialogProps) {
             </Field>
             <Field>
               <FieldLabel htmlFor='password'>Contraseña</FieldLabel>
+              <FieldDescription>Ingrese una fecha de nacimiento para más seguridad</FieldDescription>
               <InputOTP
                 maxLength={8}
                 value={formData.password}
@@ -416,11 +417,11 @@ export function CreateUserDialog({ onSuccess }: CreateUserDialogProps) {
                 >
                   Cancelar
                 </Button>
-                <Button 
-                  type='submit' 
+                <Button
+                  type='submit'
                   disabled={
-                    isSubmitting || 
-                    emailAvailable === false || 
+                    isSubmitting ||
+                    emailAvailable === false ||
                     emailValidating ||
                     !formData.emailName.trim() ||
                     formData.emailName.trim().length < 3

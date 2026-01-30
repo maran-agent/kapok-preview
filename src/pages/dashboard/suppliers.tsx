@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { LoadingOverlay } from "@/components/loading-overlay";
@@ -72,12 +72,20 @@ export function SuppliersPage() {
               <HugeiconsIcon icon={SearchIcon} strokeWidth={2} />
             </InputGroupAddon>
             <InputGroupInput
-              placeholder="Buscar proveedor..."
+              placeholder="Busqueda..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
+            <InputGroupAddon align="inline-end">
+              {suppliers.length} proveedores
+            </InputGroupAddon>
           </InputGroup>
           <div className="flex items-center gap-2">
+            <Link to="/dashboard/purchases/create">
+              <Button variant='outline' size='sm'>
+                Realizar pedido
+              </Button>
+            </Link>
             <Button onClick={() => setCreateDialogOpen(true)} size="sm">
               <HugeiconsIcon icon={PlusSignIcon} strokeWidth={2} />
               Crear proveedor

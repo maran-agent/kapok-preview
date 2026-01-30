@@ -55,7 +55,7 @@ const sidebarItems = {
       label: 'Sesiones',
       href: '/dashboard/sessions',
       icon: <HugeiconsIcon icon={ClockIcon} strokeWidth={2} />,
-    },  
+    },
     {
       label: 'Clientes',
       href: '/dashboard/customers',
@@ -73,7 +73,7 @@ export function DashSidebar() {
   const { isOwner } = useSelectedBranch();
   const [isNativeApp, setIsElectronApp] = useState(false);
   const { theme, setTheme } = useTheme();
-  
+
   useEffect(() => {
     setIsElectronApp(isNative());
   }, []);
@@ -88,11 +88,11 @@ export function DashSidebar() {
     return location.pathname === href || location.pathname.startsWith(href + '/');
   };
 
-  return <Sidebar>   
+  return <Sidebar>
     <SidebarHeader>
       <SidebarMenu>
         <SidebarMenuButton size="lg">
-          <div className="size-8 rounded-lg bg-primary flex items-center justify-center">
+          <div className="size-8 rounded-md bg-primary flex items-center justify-center">
             <img src="/iso-light.svg" alt="Ape" width={25} height={36} className="dark:hidden block" />
             <img src="/iso.svg" alt="Ape" width={25} height={36} className="dark:block hidden" />
           </div>
@@ -116,11 +116,11 @@ export function DashSidebar() {
                     {item.icon}
                     {item.label}
                   </SidebarMenuButton>
-                    {item.label === 'Configuración' && (!business?.location || !business?.tax_id) && (
-                      <SidebarMenuBadge>
-                        Completar
-                      </SidebarMenuBadge>
-                    )}
+                  {item.label === 'Configuración' && (!business?.location || !business?.tax_id) && (
+                    <SidebarMenuBadge>
+                      Completar
+                    </SidebarMenuBadge>
+                  )}
                 </SidebarMenuItem>
               </Link>
             ))}
@@ -147,11 +147,11 @@ export function DashSidebar() {
     </SidebarContent>
     <SidebarFooter>
       <SidebarMenu>
-        <DropdownMenu>  
+        <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton size='lg'>
               <Avatar>
-                <AvatarImage src="/avatar.png" />
+                <AvatarImage src="/avatar.png" className="rounded-md" />
                 <AvatarFallback>
                   {(user?.name || user?.user_metadata?.name || user?.email)?.charAt(0).toUpperCase()}
                 </AvatarFallback>
@@ -166,10 +166,10 @@ export function DashSidebar() {
           <DropdownMenuContent side="right" align="end">
             <DropdownMenuLabel>
               <div className="flex items-center gap-2">
-                <Avatar>  
-                  <AvatarImage src="/avatar.png" />
+                <Avatar>
+                  <AvatarImage src="/avatar.png" className="rounded-md" />
                   <AvatarFallback>
-                  {(user?.name || user?.user_metadata?.name || user?.email)?.charAt(0).toUpperCase()}
+                    {(user?.name || user?.user_metadata?.name || user?.email)?.charAt(0).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex flex-col">
@@ -187,7 +187,7 @@ export function DashSidebar() {
               <HugeiconsIcon icon={SunIcon} strokeWidth={2} />
               Apariencia
             </DropdownMenuItem>
-            <DropdownMenuSeparator/>
+            <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => signOut()} variant='destructive'>
               <HugeiconsIcon icon={LogoutIcon} strokeWidth={2} />
               Cerrar sesión

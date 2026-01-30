@@ -34,7 +34,7 @@ export function ProductsPage() {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const cursorPositionRef = useRef<number | null>(null);
   const wasFocusedRef = useRef(false);
-  
+
   // Preservar el estado del input antes de re-renders
   useLayoutEffect(() => {
     const input = searchInputRef.current;
@@ -54,7 +54,7 @@ export function ProductsPage() {
       }
     }
   });
-  
+
   // Debounce search query para evitar demasiadas requests
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -78,7 +78,7 @@ export function ProductsPage() {
       const input = e.currentTarget;
       const hasText = input.value.length > 0;
       const cursorAtStart = input.selectionStart === 0 && input.selectionEnd === 0;
-      
+
       // Si hay texto o el cursor no está al inicio, prevenir la navegación
       if (hasText || !cursorAtStart) {
         e.stopPropagation();
@@ -87,8 +87,8 @@ export function ProductsPage() {
   }, []);
 
   // Cargar productos filtrados por búsqueda (para mostrar en la tabla)
-  const { 
-    data: productsData, 
+  const {
+    data: productsData,
     isLoading: productsLoading,
     isPending: productsPending,
     isFetching: productsFetching,
@@ -101,7 +101,7 @@ export function ProductsPage() {
   });
 
   // Cargar productos sin búsqueda para saber si hay productos en el inventario
-  const { 
+  const {
     data: allProductsData,
   } = useProducts(selectedBranch?.id, {
     // Sin búsqueda - solo para verificar si hay productos en el inventario
@@ -109,7 +109,7 @@ export function ProductsPage() {
 
   const products = productsData?.products || [];
   const allProducts = allProductsData?.products || [];
-  
+
   // Determinar si hay productos en el inventario (independientemente de la búsqueda)
   const hasProductsInInventory = allProducts.length > 0;
 
@@ -160,7 +160,7 @@ export function ProductsPage() {
               <InputGroup className='w-96'>
                 <InputGroupInput
                   ref={searchInputRef}
-                  placeholder='Buscar productos...'
+                  placeholder='Busqueda...'
                   value={searchQuery}
                   onChange={handleSearchChange}
                   onKeyDown={handleKeyDown}
@@ -169,7 +169,9 @@ export function ProductsPage() {
                 <InputGroupAddon>
                   <HugeiconsIcon icon={SearchIcon} strokeWidth={2} />
                 </InputGroupAddon>
-                <CreateReportDialog />
+                <InputGroupAddon align="inline-end">
+                  {products.length} productos
+                </InputGroupAddon>
               </InputGroup>
             </div>
             <div className='flex items-center gap-2'>
@@ -187,17 +189,13 @@ export function ProductsPage() {
                   size='sm'
                 >
                   <HugeiconsIcon icon={DeleteIcon} strokeWidth={2} />
-                  {allProductsSelected 
+                  {allProductsSelected
                     ? `Eliminar todos los productos (${selectedProductIds.length})`
                     : `Eliminar ${selectedProductIds.length} producto(s)`}
                 </Button>
               ) : (
                 <>
-                  <Link to="/dashboard/purchases/create">
-                    <Button variant='outline' disabled={isUpdatingData} size='sm' title="Funcionalidad no disponible">
-                      Realizar pedido
-                    </Button>
-                  </Link>
+                  <CreateReportDialog />
                   <CreateProductDialog />
                 </>
               )}
@@ -212,8 +210,8 @@ export function ProductsPage() {
                   </EmptyMedia>
                   <EmptyTitle>Error al cargar productos</EmptyTitle>
                   <EmptyDescription>
-                    {productsErrorData instanceof Error 
-                      ? productsErrorData.message 
+                    {productsErrorData instanceof Error
+                      ? productsErrorData.message
                       : 'Ocurrió un error. Por favor, intenta de nuevo.'}
                   </EmptyDescription>
                 </EmptyHeader>
@@ -228,7 +226,7 @@ export function ProductsPage() {
                   </EmptyMedia>
                   <EmptyTitle>No hay negocio seleccionado</EmptyTitle>
                   <EmptyDescription>
-                    {branches.length > 0 
+                    {branches.length > 0
                       ? 'Espera un momento mientras se cargan los productos.'
                       : 'No tienes un negocio asociado. Contacta al administrador.'}
                   </EmptyDescription>
@@ -266,9 +264,9 @@ export function ProductsPage() {
               {isUpdatingData && (
                 <div className='absolute inset-0 bg-background/50 backdrop-blur-[1px] z-10 rounded-lg' />
               )}
-              <ProductsTable 
+              <ProductsTable
                 products={filteredProducts}
-                onProductUpdated={() => {}}
+                onProductUpdated={() => { }}
                 onSelectionChange={handleSelectionChange}
                 onBulkDelete={handleBulkDelete}
               />

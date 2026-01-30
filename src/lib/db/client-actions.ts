@@ -68,11 +68,11 @@ export async function checkBusinessExistsClient(): Promise<{
     const business = await queryOne<{ id: string; name: string; tax_id: string }>(
       `SELECT id, name, tax_id FROM businesses LIMIT 1`
     );
-    
+
     if (business && business.id) {
       return { exists: true, hasBusiness: true };
     }
-    
+
     // No hay business
     return { exists: false, hasBusiness: false };
   } catch (error: any) {
@@ -81,7 +81,7 @@ export async function checkBusinessExistsClient(): Promise<{
     if (errorMsg.includes('no such table') || errorMsg.includes('SQLITE_ERROR') || errorMsg.includes('Database API')) {
       return { exists: false, hasBusiness: false };
     }
-    
+
     // Otro error, loguear pero retornar false para permitir acceso
     console.warn('[checkBusinessExistsClient] Error querying business:', errorMsg);
     return { exists: false, hasBusiness: false };
@@ -98,7 +98,7 @@ export async function validateBusinessNameClient(name: string): Promise<{
   error?: string;
 }> {
   console.log('🔍 [validateBusinessNameClient] Iniciando validación. Nombre:', name);
-  
+
   // Solo funciona en cliente Tauri
   if (typeof window === 'undefined') {
     console.error('❌ [validateBusinessNameClient] No está en el cliente');
@@ -128,7 +128,7 @@ export async function validateBusinessNameClient(name: string): Promise<{
 
     const trimmedName = name.trim();
     console.log('🔍 [validateBusinessNameClient] Nombre procesado:', trimmedName);
-    
+
     // Verificar si el nombre ya está en uso usando IPC
     console.log('🔍 [validateBusinessNameClient] Consultando base de datos...');
     const existingBusiness = await queryOne<{ id: string }>(
@@ -151,7 +151,7 @@ export async function validateBusinessNameClient(name: string): Promise<{
     return { success: true, available: true };
   } catch (error) {
     console.error('❌ [validateBusinessNameClient] Error validando nombre de negocio:', error);
-    
+
     // Provide more helpful error messages
     let errorMessage = 'Error desconocido';
     if (error instanceof Error) {
@@ -167,7 +167,7 @@ export async function validateBusinessNameClient(name: string): Promise<{
         errorMessage = 'La base de datos no está disponible. Asegúrate de que la aplicación Tauri esté corriendo.';
       }
     }
-    
+
     return {
       success: false,
       error: errorMessage,
@@ -268,7 +268,7 @@ export async function signupUserClient(data: {
     // Asegurar que la base de datos esté inicializada
     // Esto se hace automáticamente en query(), pero lo hacemos explícitamente aquí
     console.log('🔍 [signupUserClient] Verificando inicialización de base de datos...');
-    
+
     // Verificar que el nombre del negocio no esté en uso
     // Esta query también inicializará el esquema si es necesario
     console.log('🔍 [signupUserClient] Verificando nombre de negocio:', data.businessName.trim());
@@ -357,13 +357,13 @@ export async function signupUserClient(data: {
 
     // Verificar que todo se creó correctamente
     console.log('🔍 [signupUserClient] Verificando que todo se creó correctamente...');
-    
+
     // Verificar usuario
     const verifyUser = await queryOne<{ id: string; email: string }>(
       `SELECT id, email FROM users WHERE id = ?`,
       [userId]
     );
-    
+
     if (!verifyUser) {
       console.error('❌ [signupUserClient] ERROR: Usuario no se creó correctamente');
       return {
@@ -378,7 +378,7 @@ export async function signupUserClient(data: {
       `SELECT id, name, tax_id FROM businesses WHERE id = ?`,
       [businessId]
     );
-    
+
     if (!verifyBusiness) {
       console.error('❌ [signupUserClient] ERROR: Business no se creó correctamente');
       return {
@@ -415,7 +415,7 @@ export async function signupUserClient(data: {
       role: verifyOwner.role,
       is_active: verifyOwner.is_active,
     });
-    
+
     if (verifyOwner.role !== 'owner' || verifyOwner.is_active !== 1) {
       console.error('❌ [signupUserClient] ERROR: El rol no se asignó correctamente!', verifyOwner);
       return {
@@ -705,12 +705,12 @@ export async function getCurrentUserClient(): Promise<{
   try {
     // Obtener token de la cookie o localStorage (fallback para Electron)
     let token: string | null = null;
-    
+
     // Intentar obtener de cookie primero
     const cookies = document.cookie.split(';');
     const sessionCookie = cookies.find(c => c.trim().startsWith('kapok-session-token='));
     token = sessionCookie?.split('=')[1]?.trim() || null;
-    
+
     // Si encontramos el token en la cookie, también guardarlo en localStorage para futuras referencias
     if (token && typeof window !== 'undefined' && window.localStorage) {
       try {
@@ -719,7 +719,7 @@ export async function getCurrentUserClient(): Promise<{
         console.warn('[getCurrentUserClient] No se pudo guardar token en localStorage:', e);
       }
     }
-    
+
     // Si no hay cookie, intentar obtener de localStorage (compatibilidad con Electron)
     if (!token && typeof window !== 'undefined' && window.localStorage) {
       token = localStorage.getItem('kapok-session-token');
@@ -941,7 +941,7 @@ export async function getDashboardStatsClient(userId: string): Promise<{
         try {
           const parsed = JSON.parse(value);
           if (typeof parsed === 'number') return parsed;
-        } catch {}
+        } catch { }
         return parseFloat(value) || 0;
       }
       return 0;
@@ -949,18 +949,18 @@ export async function getDashboardStatsClient(userId: string): Promise<{
 
     const getSessionTotal = (session: any): number => {
       try {
-        const paymentTotals = typeof session.payment_totals === 'string' 
-          ? JSON.parse(session.payment_totals) 
+        const paymentTotals = typeof session.payment_totals === 'string'
+          ? JSON.parse(session.payment_totals)
           : (session.payment_totals || {});
-        
+
         if (session.total_sales) {
           return Number(session.total_sales) || 0;
         }
-        
+
         return (
-          getNumericValue(paymentTotals.cash) + 
-          getNumericValue(paymentTotals.digital_wallet) + 
-          getNumericValue(paymentTotals.card) + 
+          getNumericValue(paymentTotals.cash) +
+          getNumericValue(paymentTotals.digital_wallet) +
+          getNumericValue(paymentTotals.card) +
           getNumericValue(paymentTotals.transfer)
         );
       } catch {
@@ -968,10 +968,10 @@ export async function getDashboardStatsClient(userId: string): Promise<{
       }
     };
 
-    const totalRevenue = (sessions30d || []).reduce((sum: number, session: any) => 
+    const totalRevenue = (sessions30d || []).reduce((sum: number, session: any) =>
       sum + getSessionTotal(session), 0);
 
-    const previousRevenue = (sessionsPreviousMonth || []).reduce((sum: number, session: any) => 
+    const previousRevenue = (sessionsPreviousMonth || []).reduce((sum: number, session: any) =>
       sum + getSessionTotal(session), 0);
 
     const growthRate = previousRevenue > 0
@@ -996,7 +996,7 @@ export async function getDashboardStatsClient(userId: string): Promise<{
     // Agrupar por día
     const chartDataMap = new Map<string, number>();
     const today = new Date();
-    
+
     for (let i = 6; i >= 0; i--) {
       const date = new Date(today);
       date.setDate(date.getDate() - i);
@@ -1213,14 +1213,14 @@ export async function getProductsClient(
     // Optimización: Obtener todas las presentaciones en una sola query (evita N+1)
     const productIds = (products || []).map((p: any) => p.id);
     const presentationsMap = new Map<string, any[]>();
-    
+
     if (productIds.length > 0) {
       const placeholders = productIds.map(() => '?').join(',');
       const allPresentations = await query<any>(
         `SELECT * FROM product_presentations WHERE product_id IN (${placeholders}) AND is_active = 1`,
         productIds
       );
-      
+
       for (const presentation of allPresentations || []) {
         const productId = presentation.product_id;
         if (!presentationsMap.has(productId)) {
@@ -1471,7 +1471,7 @@ export async function getUserSessionsClient(
         try {
           const parsed = JSON.parse(value);
           if (typeof parsed === 'number') return parsed;
-        } catch {}
+        } catch { }
         return parseFloat(value) || 0;
       }
       return 0;
@@ -1480,22 +1480,22 @@ export async function getUserSessionsClient(
     const mappedSessions = sessions.map((session: any) => {
       const user = usersMap.get(session.user_id);
       const branch = branchesMap.get(session.branch_id);
-      
+
       let paymentTotals: any = {};
       try {
-        paymentTotals = typeof session.payment_totals === 'string' 
-          ? JSON.parse(session.payment_totals) 
+        paymentTotals = typeof session.payment_totals === 'string'
+          ? JSON.parse(session.payment_totals)
           : (session.payment_totals || {});
       } catch {
         paymentTotals = {};
       }
-      
+
       const cashAmount = getNumericValue(paymentTotals.cash);
       const digitalWalletAmount = getNumericValue(paymentTotals.digital_wallet);
       const cardAmount = getNumericValue(paymentTotals.card);
       const transferAmount = getNumericValue(paymentTotals.transfer);
       const totalSales = Number(session.total_sales) || 0;
-      const totalAmount = totalSales || 
+      const totalAmount = totalSales ||
         (cashAmount + digitalWalletAmount + cardAmount + transferAmount);
 
       return {
@@ -1736,7 +1736,7 @@ export async function checkUserHasBusinessClient(options?: {
   isCashier?: boolean;
 }> {
   const { retries = 3, retryDelay = 300 } = options || {};
-  
+
   // Solo funciona en cliente Electron
   if (typeof window === 'undefined' || !isNative()) {
     return { hasBusiness: false, authenticated: false };
@@ -1744,12 +1744,12 @@ export async function checkUserHasBusinessClient(options?: {
 
   // Obtener token de la cookie o localStorage (fallback para Electron)
   let token: string | null = null;
-  
+
   // Intentar obtener de cookie primero
   const cookies = document.cookie.split(';');
   const sessionCookie = cookies.find(c => c.trim().startsWith('kapok-session-token='));
   token = sessionCookie?.split('=')[1]?.trim() || null;
-  
+
   // Si encontramos el token en la cookie, también guardarlo en localStorage para futuras referencias
   if (token && typeof window !== 'undefined' && window.localStorage) {
     try {
@@ -1758,7 +1758,7 @@ export async function checkUserHasBusinessClient(options?: {
       console.warn('[checkUserHasBusinessClient] No se pudo guardar token en localStorage:', e);
     }
   }
-  
+
   // Si no hay cookie, intentar obtener de localStorage (compatibilidad con Electron)
   if (!token && typeof window !== 'undefined' && window.localStorage) {
     token = localStorage.getItem('kapok-session-token');
@@ -1873,7 +1873,7 @@ export async function checkUserHasBusinessClient(options?: {
       };
     } catch (error) {
       console.error(`[checkUserHasBusinessClient] Error en intento ${attempt + 1}/${retries}:`, error);
-      
+
       // Si es el último intento, retornar error
       if (attempt === retries - 1) {
         // Si tenemos un token válido pero la consulta falla después de todos los reintentos,
@@ -2142,11 +2142,11 @@ export async function createBranchEmployeeClient(
         `SELECT id FROM branches WHERE business_id = ? LIMIT 1`,
         [businessId]
       );
-      
+
       if (firstBranch) {
         return firstBranch.id;
       }
-      
+
       // Si no hay sucursales, crear una por defecto
       const defaultBranchId = generateId();
       const business = await queryOne<{ name: string }>(
@@ -2155,19 +2155,19 @@ export async function createBranchEmployeeClient(
       );
       const branchName = business?.name || 'Sucursal Principal';
       const now = new Date().toISOString();
-      
+
       await execute(
         `INSERT INTO branches (id, business_id, name, location, phone, created_at) 
          VALUES (?, ?, ?, ?, ?, ?)`,
         [defaultBranchId, businessId, branchName, branchName, null, now]
       );
-      
+
       return defaultBranchId;
     };
 
     // Validar y obtener branch_id real
     let branchId: string = data.branchId;
-    
+
     // Si branchId es igual a businessId, es un business convertido a branch
     if (branchId === businessId) {
       branchId = await getOrCreateDefaultBranch();
@@ -2527,7 +2527,7 @@ export async function deleteProductsClient(
     // 1. branch_id = businessId (productos antiguos/migrados)
     // 2. O existe un branch con ese branch_id que pertenezca al business
     const branchIds = [...new Set(products.map(p => p.branch_id).filter(id => id !== businessId))];
-    
+
     // Obtener todos los branches válidos en una sola consulta
     let validBranchIds: Set<string> = new Set();
     if (branchIds.length > 0) {
@@ -2651,7 +2651,7 @@ export async function importProductsFromExcelClient(
       'application/vnd.ms-excel', // .xls
       'application/vnd.ms-excel.sheet.macroEnabled.12', // .xlsm
     ];
-    
+
     if (!validExtensions.includes(file.type) && !file.name.match(/\.(xlsx|xls|xlsm)$/i)) {
       return {
         success: false,
@@ -2700,7 +2700,7 @@ export async function importProductsFromExcelClient(
           `SELECT id, name, description FROM businesses WHERE id = ? LIMIT 1`,
           [businessUser.business_id]
         );
-        
+
         if (business) {
           const defaultBranchId = generateId();
           await execute(
@@ -2732,7 +2732,7 @@ export async function importProductsFromExcelClient(
     const arrayBuffer = await file.arrayBuffer();
     const XLSX = await import('xlsx');
     const workbook = XLSX.read(arrayBuffer, { type: 'array' });
-    
+
     // Obtener la primera hoja
     const firstSheetName = workbook.SheetNames[0];
     if (!firstSheetName) {
@@ -2743,7 +2743,7 @@ export async function importProductsFromExcelClient(
     }
 
     const worksheet = workbook.Sheets[firstSheetName];
-    const data = XLSX.utils.sheet_to_json(worksheet, { 
+    const data = XLSX.utils.sheet_to_json(worksheet, {
       header: 1,
       defval: null,
       raw: false,
@@ -2757,7 +2757,7 @@ export async function importProductsFromExcelClient(
     }
 
     // Obtener encabezados (primera fila)
-    const headers = data[0].map((h: any) => 
+    const headers = data[0].map((h: any) =>
       String(h || '').toLowerCase().trim()
     ) as string[];
 
@@ -2827,7 +2827,7 @@ export async function importProductsFromExcelClient(
     // Procesar cada fila (empezando desde la fila 2, índice 1)
     for (let i = 1; i < data.length; i++) {
       const row = data[i];
-      
+
       // Saltar filas vacías
       if (!row || row.every((cell: any) => !cell || String(cell).trim() === '')) {
         continue;
@@ -2853,7 +2853,7 @@ export async function importProductsFromExcelClient(
         const marca = getValue('marca');
         const codigoBarras = getValue('codigo_barras');
         const sku = getValue('sku');
-        
+
         // Parsear números
         const costoStr = getValue('costo') || getValue('precio') || '0';
         const precioStr = getValue('precio') || getValue('costo') || '0';
@@ -2898,7 +2898,7 @@ export async function importProductsFromExcelClient(
               const variant = parts[0];
               const units = parseInt(parts[1]) || 1;
               const price = parts[2] ? parseFloat(parts[2].replace(/[^0-9.-]/g, '')) : undefined;
-              
+
               if (variant && units > 0) {
                 presentaciones.push({ variant, units, price });
               }
@@ -3541,24 +3541,55 @@ export async function deleteUserClient(
     }
 
     // Si se obtuvo el userId, eliminar también el usuario de todas las tablas relacionadas
+    // Si se obtuvo el userId, eliminar también el usuario de todas las tablas relacionadas
     if (targetUserId) {
-      await transaction([
-        // Eliminar sesiones de autenticación
-        {
-          sql: `DELETE FROM auth_sessions WHERE user_id = ?`,
-          params: [targetUserId],
-        },
-        // Eliminar usuario de autenticación
-        {
-          sql: `DELETE FROM auth_users WHERE user_id = ?`,
-          params: [targetUserId],
-        },
-        // Eliminar de la tabla users (esto eliminará en cascada las relaciones restantes)
-        {
-          sql: `DELETE FROM users WHERE id = ?`,
-          params: [targetUserId],
-        },
-      ]);
+      try {
+        await transaction([
+          // Eliminar sesiones de autenticación
+          {
+            sql: `DELETE FROM auth_sessions WHERE user_id = ?`,
+            params: [targetUserId],
+          },
+          // Eliminar usuario de autenticación
+          {
+            sql: `DELETE FROM auth_users WHERE user_id = ?`,
+            params: [targetUserId],
+          },
+          // Eliminar de la tabla users (esto eliminará en cascada las relaciones restantes)
+          {
+            sql: `DELETE FROM users WHERE id = ?`,
+            params: [targetUserId],
+          },
+        ]);
+      } catch (cleanupError: any) {
+        // Ignorar error de FK (usuario tiene historial) ya que el acceso fue removido arriba
+        const isConstraintError =
+          cleanupError?.message?.includes('FOREIGN KEY constraint failed') ||
+          String(cleanupError).includes('FOREIGN KEY constraint failed');
+
+        if (isConstraintError) {
+          console.log(
+            '[deleteUserClient] ℹ️ Usuario conservado por historial, acceso eliminado.'
+          );
+          // Intentar limpiar credenciales para prevenir login futuro
+          try {
+            await transaction([
+              {
+                sql: `DELETE FROM auth_sessions WHERE user_id = ?`,
+                params: [targetUserId],
+              },
+              {
+                sql: `DELETE FROM auth_users WHERE user_id = ?`,
+                params: [targetUserId],
+              },
+            ]);
+          } catch (e) {
+            console.warn('[deleteUserClient] Warning cleaning auth:', e);
+          }
+        } else {
+          throw cleanupError;
+        }
+      }
     }
 
     return { success: true };
@@ -3615,17 +3646,17 @@ export async function getActiveSessionClient(
       if (!businessId) {
         throw new Error('No se pudo identificar el negocio del usuario');
       }
-      
+
       // Buscar la primera sucursal del negocio
       const firstBranch = await queryOne<{ id: string }>(
         `SELECT id FROM branches WHERE business_id = ? LIMIT 1`,
         [businessId]
       );
-      
+
       if (firstBranch) {
         return firstBranch.id;
       }
-      
+
       // Si no hay sucursales, crear una por defecto
       const defaultBranchId = generateId();
       const business = await queryOne<{ name: string; description: string | null }>(
@@ -3635,19 +3666,19 @@ export async function getActiveSessionClient(
       const branchName = business?.name || 'Sucursal Principal';
       const branchLocation = business?.description || business?.name || 'Sucursal Principal';
       const now = new Date().toISOString();
-      
+
       await execute(
         `INSERT INTO branches (id, business_id, name, location, phone, created_at) 
          VALUES (?, ?, ?, ?, ?, ?)`,
         [defaultBranchId, businessId, branchName, branchLocation, null, now]
       );
-      
+
       return defaultBranchId;
     };
 
     // Validar y obtener branch_id real (misma lógica que startUserSessionClient)
     let actualBranchId: string = branchId;
-    
+
     if (businessId) {
       // Si branchId es igual a businessId, es un business convertido a branch
       if (actualBranchId === businessId) {
@@ -3738,17 +3769,17 @@ export async function startUserSessionClient(
       if (!businessId) {
         throw new Error('No se pudo identificar el negocio del usuario');
       }
-      
+
       // Buscar la primera sucursal del negocio
       const firstBranch = await queryOne<{ id: string }>(
         `SELECT id FROM branches WHERE business_id = ? LIMIT 1`,
         [businessId]
       );
-      
+
       if (firstBranch) {
         return firstBranch.id;
       }
-      
+
       // Si no hay sucursales, crear una por defecto
       const defaultBranchId = generateId();
       const business = await queryOne<{ name: string; description: string | null }>(
@@ -3758,19 +3789,19 @@ export async function startUserSessionClient(
       const branchName = business?.name || 'Sucursal Principal';
       const branchLocation = business?.description || business?.name || 'Sucursal Principal';
       const now = new Date().toISOString();
-      
+
       await execute(
         `INSERT INTO branches (id, business_id, name, location, phone, created_at) 
          VALUES (?, ?, ?, ?, ?, ?)`,
         [defaultBranchId, businessId, branchName, branchLocation, null, now]
       );
-      
+
       return defaultBranchId;
     };
 
     // Validar y obtener branch_id real
     let actualBranchId: string = branchId;
-    
+
     if (businessId) {
       // Si branchId es igual a businessId, es un business convertido a branch
       if (actualBranchId === businessId) {
@@ -3821,7 +3852,7 @@ export async function startUserSessionClient(
         actualBranchId,
         now
       });
-      
+
       await execute(
         `INSERT INTO user_sessions (id, user_id, branch_id, total_bonus, total_sales, payment_totals, created_at, updated_at) 
          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -3836,13 +3867,13 @@ export async function startUserSessionClient(
           now,
         ]
       );
-      
+
       // Verificar que la sesión se creó correctamente
       const createdSession = await queryOne<{ id: string }>(
         `SELECT id FROM user_sessions WHERE id = ? LIMIT 1`,
         [sessionId]
       );
-      
+
       if (!createdSession) {
         console.error('[startUserSessionClient] La sesión no se creó correctamente después de la inserción');
         return {
@@ -3850,7 +3881,7 @@ export async function startUserSessionClient(
           error: 'La sesión no se creó correctamente'
         };
       }
-      
+
       console.log('[startUserSessionClient] Sesión creada exitosamente:', sessionId);
     } catch (insertError) {
       console.error('[startUserSessionClient] Error al insertar sesión en la base de datos:', insertError);
@@ -3921,17 +3952,17 @@ export async function closeUserSessionClient(
         if (!businessId) {
           throw new Error('No se pudo identificar el negocio del usuario');
         }
-        
+
         // Buscar la primera sucursal del negocio
         const firstBranch = await queryOne<{ id: string }>(
           `SELECT id FROM branches WHERE business_id = ? LIMIT 1`,
           [businessId]
         );
-        
+
         if (firstBranch) {
           return firstBranch.id;
         }
-        
+
         // Si no hay sucursales, crear una por defecto
         const defaultBranchId = generateId();
         const business = await queryOne<{ name: string; description: string | null }>(
@@ -3941,19 +3972,19 @@ export async function closeUserSessionClient(
         const branchName = business?.name || 'Sucursal Principal';
         const branchLocation = business?.description || business?.name || 'Sucursal Principal';
         const now = new Date().toISOString();
-        
+
         await execute(
           `INSERT INTO branches (id, business_id, name, location, phone, created_at) 
            VALUES (?, ?, ?, ?, ?, ?)`,
           [defaultBranchId, businessId, branchName, branchLocation, null, now]
         );
-        
+
         return defaultBranchId;
       };
 
       // Validar y obtener branch_id real (misma lógica que startUserSessionClient)
       let actualBranchId: string = branchId;
-      
+
       if (businessId) {
         // Si branchId es igual a businessId, es un business convertido a branch
         if (actualBranchId === businessId) {
@@ -4054,17 +4085,17 @@ export async function getSessionSalesClient(
       if (!businessId) {
         throw new Error('No se pudo identificar el negocio del usuario');
       }
-      
+
       // Buscar la primera sucursal del negocio
       const firstBranch = await queryOne<{ id: string }>(
         `SELECT id FROM branches WHERE business_id = ? LIMIT 1`,
         [businessId]
       );
-      
+
       if (firstBranch) {
         return firstBranch.id;
       }
-      
+
       // Si no hay sucursales, crear una por defecto
       const defaultBranchId = generateId();
       const business = await queryOne<{ name: string; description: string | null }>(
@@ -4074,19 +4105,19 @@ export async function getSessionSalesClient(
       const branchName = business?.name || 'Sucursal Principal';
       const branchLocation = business?.description || business?.name || 'Sucursal Principal';
       const now = new Date().toISOString();
-      
+
       await execute(
         `INSERT INTO branches (id, business_id, name, location, phone, created_at) 
          VALUES (?, ?, ?, ?, ?, ?)`,
         [defaultBranchId, businessId, branchName, branchLocation, null, now]
       );
-      
+
       return defaultBranchId;
     };
 
     // Validar y obtener branch_id real
     let actualBranchId: string = branchId;
-    
+
     if (businessId) {
       // Si branchId es igual a businessId, es un business convertido a branch
       if (actualBranchId === businessId) {
@@ -4117,7 +4148,7 @@ export async function getSessionSalesClient(
     // Restar 1 segundo de la fecha de creación de la sesión para asegurar que se incluyan todas las ventas
     const sessionCreatedAt = new Date(session.created_at);
     const oneSecondBefore = new Date(sessionCreatedAt.getTime() - 1000).toISOString();
-    
+
     const sales = await query<any>(
       `SELECT * FROM sales 
        WHERE user_id = ? AND branch_id = ? AND created_at >= ? 
@@ -4288,7 +4319,7 @@ async function findOrCreateSupplierClient(
 ): Promise<string> {
   // Buscar proveedor existente por nombre o RUC
   let supplier = null;
-  
+
   if (taxId) {
     supplier = await queryOne<any>(
       `SELECT id FROM suppliers WHERE business_id = ? AND (name = ? OR ruc = ?) AND is_active = 1 LIMIT 1`,
@@ -4308,7 +4339,7 @@ async function findOrCreateSupplierClient(
   // Crear nuevo proveedor
   const supplierId = generateId();
   const now = new Date().toISOString();
-  
+
   await execute(
     `INSERT INTO suppliers (id, business_id, name, phone, ruc, address, is_active, created_at) 
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -4349,7 +4380,7 @@ async function findOrCreateProductClient(
 
   // Buscar producto existente por nombre o barcode
   let product = null;
-  
+
   if (barcode) {
     product = await queryOne<any>(
       `SELECT id FROM products WHERE branch_id = ? AND (name = ? OR barcode = ?) AND is_active = 1 LIMIT 1`,
@@ -4369,16 +4400,16 @@ async function findOrCreateProductClient(
   if (product) {
     // Producto existe - actualizar costo, precio y expiración
     productId = product.id;
-    
+
     const updateFields: string[] = [];
     const updateParams: any[] = [];
-    
+
     updateFields.push('cost = ?');
     updateParams.push(cost);
-    
+
     updateFields.push('price = ?');
     updateParams.push(price);
-    
+
     // Normalizar expiration: convertir cadena vacía a null y validar formato
     let expirationValue: string | null = null;
     if (expiration && expiration.trim() !== '') {
@@ -4402,29 +4433,29 @@ async function findOrCreateProductClient(
         expirationValue = null;
       }
     }
-    
+
     updateFields.push('expiration = ?');
     updateParams.push(expirationValue);
-    
+
     updateParams.push(productId);
-    
+
     await execute(
       `UPDATE products SET ${updateFields.join(', ')} WHERE id = ?`,
       updateParams
     );
-    
+
     // Actualizar también la presentación "unidad"
     await execute(
       `UPDATE product_presentations SET price = ? WHERE product_id = ? AND variant = 'unidad'`,
       [price, productId]
     );
-    
+
     // Obtener la presentación "unidad"
     const presentation = await queryOne<{ id: string }>(
       `SELECT id FROM product_presentations WHERE product_id = ? AND variant = 'unidad' AND is_active = 1 LIMIT 1`,
       [productId]
     );
-    
+
     if (!presentation) {
       // Si no existe la presentación "unidad", crearla
       presentationId = generateId();
@@ -4442,11 +4473,11 @@ async function findOrCreateProductClient(
       // Si no se debe crear, retornar null
       return null;
     }
-    
+
     // Crear nuevo con información básica
     productId = generateId();
     presentationId = generateId();
-    
+
     // Normalizar expiration: convertir cadena vacía a null y validar formato
     let expirationValue: string | null = null;
     if (expiration && expiration.trim() !== '') {
@@ -4470,7 +4501,7 @@ async function findOrCreateProductClient(
         expirationValue = null;
       }
     }
-    
+
     // Crear producto solo con presentación "unidad" (sin presentaciones adicionales)
     await transaction([
       {
@@ -4847,12 +4878,12 @@ export async function createPurchaseClient(
     }
 
     const businessId = businessUser.business_id;
-    
+
     // Validar que el business_id proporcionado coincide con el del usuario
     if (purchase.business_id && purchase.business_id !== businessId) {
       return { success: false, error: 'El negocio especificado no coincide con tu negocio' };
     }
-    
+
     // Función auxiliar para obtener o crear una sucursal por defecto
     const getOrCreateDefaultBranch = async (): Promise<string> => {
       // Buscar la primera sucursal del negocio
@@ -4860,11 +4891,11 @@ export async function createPurchaseClient(
         `SELECT id FROM branches WHERE business_id = ? LIMIT 1`,
         [businessId]
       );
-      
+
       if (firstBranch) {
         return firstBranch.id;
       }
-      
+
       // Si no hay sucursales, crear una por defecto
       const defaultBranchId = generateId();
       const business = await queryOne<{ name: string }>(
@@ -4873,19 +4904,19 @@ export async function createPurchaseClient(
       );
       const branchName = business?.name || 'Sucursal Principal';
       const now = new Date().toISOString();
-      
+
       await execute(
         `INSERT INTO branches (id, business_id, name, location, phone, created_at) 
          VALUES (?, ?, ?, ?, ?, ?)`,
         [defaultBranchId, businessId, branchName, branchName, null, now]
       );
-      
+
       return defaultBranchId;
     };
-    
+
     // Validar y obtener branch_id - si no se proporciona, buscar la primera sucursal del negocio
     let branchId: string | null = purchase.branch_id || null;
-    
+
     // Si no hay branch_id, obtener o crear una sucursal por defecto
     if (!branchId) {
       branchId = await getOrCreateDefaultBranch();
@@ -4991,7 +5022,7 @@ export async function createPurchaseClient(
         // Crear producto INACTIVO para pedidos programados (no aparecerá en inventario hasta recibirse)
         const tempProductId = generateId();
         const tempPresentationId = generateId();
-        
+
         // Normalizar expiration
         let expirationValue: string | null = null;
         if (item.expiration && item.expiration.trim() !== '') {
@@ -5012,7 +5043,7 @@ export async function createPurchaseClient(
             expirationValue = null;
           }
         }
-        
+
         await transaction([
           {
             sql: `INSERT INTO products (id, branch_id, name, description, expiration, brand, barcode, sku, cost, price, stock, bonification, created_by_user_id, is_active, created_at) 
@@ -5041,7 +5072,7 @@ export async function createPurchaseClient(
             params: [tempPresentationId, tempProductId, 'unidad', 1, item.sale_price, 0, now], // is_active = 0
           },
         ]);
-        
+
         finalPresentationId = tempPresentationId;
       }
 
@@ -5143,9 +5174,9 @@ export async function createPurchaseClient(
         itemsCount: purchaseItemsOps.length,
         total,
       });
-      return { 
-        success: false, 
-        error: `Error al crear el pedido: ${errorMessage}` 
+      return {
+        success: false,
+        error: `Error al crear el pedido: ${errorMessage}`
       };
     }
 
@@ -5206,15 +5237,15 @@ export async function getPurchasesClient(
             : null,
           purchase.created_by
             ? queryOne<{ id: string; name: string; email: string }>(
-                `SELECT id, name, email FROM users WHERE id = ? LIMIT 1`,
-                [purchase.created_by]
-              )
+              `SELECT id, name, email FROM users WHERE id = ? LIMIT 1`,
+              [purchase.created_by]
+            )
             : null,
           purchase.approved_by
             ? queryOne<{ id: string; name: string; email: string }>(
-                `SELECT id, name, email FROM users WHERE id = ? LIMIT 1`,
-                [purchase.approved_by]
-              )
+              `SELECT id, name, email FROM users WHERE id = ? LIMIT 1`,
+              [purchase.approved_by]
+            )
             : null,
         ]);
 
@@ -5276,15 +5307,15 @@ export async function getBranchPurchasesClient(
             : null,
           purchase.created_by
             ? queryOne<{ id: string; name: string; email: string }>(
-                `SELECT id, name, email FROM users WHERE id = ? LIMIT 1`,
-                [purchase.created_by]
-              )
+              `SELECT id, name, email FROM users WHERE id = ? LIMIT 1`,
+              [purchase.created_by]
+            )
             : null,
           purchase.approved_by
             ? queryOne<{ id: string; name: string; email: string }>(
-                `SELECT id, name, email FROM users WHERE id = ? LIMIT 1`,
-                [purchase.approved_by]
-              )
+              `SELECT id, name, email FROM users WHERE id = ? LIMIT 1`,
+              [purchase.approved_by]
+            )
             : null,
         ]);
 
@@ -5359,7 +5390,7 @@ export async function receivePurchaseClient(
     // Actualizar el stock del producto y activar productos inactivos
     const stockUpdateOps: Array<{ sql: string; params: any[] }> = [];
     const errors: string[] = [];
-    
+
     for (const item of items) {
       console.log('[receivePurchaseClient] Procesando item:', {
         id: item.id,
@@ -5398,7 +5429,7 @@ export async function receivePurchaseClient(
           new_stock: newStock,
           is_active: product.is_active,
         });
-        
+
         // Si el producto está inactivo, activarlo y actualizar stock
         // Si está activo, solo actualizar stock
         if (product.is_active === 0) {
@@ -5407,7 +5438,7 @@ export async function receivePurchaseClient(
             sql: `UPDATE products SET stock = ?, is_active = 1 WHERE id = ?`,
             params: [newStock, presentation.product_id],
           });
-          
+
           // También activar la presentación
           stockUpdateOps.push({
             sql: `UPDATE product_presentations SET is_active = 1 WHERE id = ?`,
@@ -5427,9 +5458,9 @@ export async function receivePurchaseClient(
     }
 
     if (stockUpdateOps.length === 0) {
-      return { 
-        success: false, 
-        error: `No se pudo actualizar ningún producto. Errores: ${errors.join('; ')}` 
+      return {
+        success: false,
+        error: `No se pudo actualizar ningún producto. Errores: ${errors.join('; ')}`
       };
     }
 
@@ -5440,7 +5471,7 @@ export async function receivePurchaseClient(
       sql: op.sql,
       params: op.params,
     })));
-    
+
     let transactionResult;
     try {
       transactionResult = await transaction([
@@ -5472,9 +5503,9 @@ export async function receivePurchaseClient(
 
     if (updatedPurchase.status !== 'received') {
       console.error('[receivePurchaseClient] El estado del pedido no se actualizó correctamente. Estado actual:', updatedPurchase.status);
-      return { 
-        success: false, 
-        error: `El estado del pedido no se actualizó correctamente. Estado actual: ${updatedPurchase.status}` 
+      return {
+        success: false,
+        error: `El estado del pedido no se actualizó correctamente. Estado actual: ${updatedPurchase.status}`
       };
     }
 
@@ -5485,7 +5516,7 @@ export async function receivePurchaseClient(
         `SELECT product_id FROM product_presentations WHERE id = ? LIMIT 1`,
         [item.product_presentation_id]
       );
-      
+
       if (presentation) {
         const product = await queryOne<{ stock: number | null }>(
           `SELECT stock FROM products WHERE id = ? LIMIT 1`,
@@ -5670,15 +5701,15 @@ export async function getPurchaseByIdClient(
         : null,
       purchase.created_by
         ? queryOne<{ id: string; name: string; email: string }>(
-            `SELECT id, name, email FROM users WHERE id = ? LIMIT 1`,
-            [purchase.created_by]
-          )
+          `SELECT id, name, email FROM users WHERE id = ? LIMIT 1`,
+          [purchase.created_by]
+        )
         : null,
       purchase.approved_by
         ? queryOne<{ id: string; name: string; email: string }>(
-            `SELECT id, name, email FROM users WHERE id = ? LIMIT 1`,
-            [purchase.approved_by]
-          )
+          `SELECT id, name, email FROM users WHERE id = ? LIMIT 1`,
+          [purchase.approved_by]
+        )
         : null,
       query<any>(
         `SELECT * FROM purchase_items WHERE purchase_id = ?`,
@@ -5832,7 +5863,7 @@ export async function exportProductsToExcelClient(
 
     // Obtener productos usando la función cliente
     const productsResult = await getProductsClient(userId, branchId);
-    
+
     if (!productsResult.success) {
       return {
         success: false,
@@ -5841,7 +5872,7 @@ export async function exportProductsToExcelClient(
     }
 
     const products = productsResult.products || [];
-    
+
     if (products.length === 0) {
       return {
         success: false,
@@ -5850,7 +5881,7 @@ export async function exportProductsToExcelClient(
     }
 
     const XLSX = await import('xlsx');
-    
+
     // Crear encabezados (igual que la plantilla)
     const headers = [
       'nombre',
@@ -5957,7 +5988,7 @@ export async function exportProductsToExcelClient(
         `SELECT name FROM branches WHERE id = ? LIMIT 1`,
         [branchId]
       );
-      
+
       if (branch?.name) {
         // Limpiar el nombre de la sucursal para usarlo en el nombre del archivo
         const branchName = branch.name.replace(/[^a-z0-9]/gi, '_').toLowerCase();
@@ -6008,7 +6039,7 @@ export async function exportSessionsToExcelClient(
 
     // Obtener sesiones usando la función cliente
     const sessionsResult = await getUserSessionsClient(userId, branchId);
-    
+
     if (!sessionsResult.success) {
       return {
         success: false,
@@ -6017,7 +6048,7 @@ export async function exportSessionsToExcelClient(
     }
 
     const sessions = sessionsResult.sessions || [];
-    
+
     if (sessions.length === 0) {
       return {
         success: false,
@@ -6026,7 +6057,7 @@ export async function exportSessionsToExcelClient(
     }
 
     const XLSX = await import('xlsx');
-    
+
     // Crear encabezados
     const headers = [
       'Usuario',
@@ -6064,7 +6095,7 @@ export async function exportSessionsToExcelClient(
     // Función auxiliar para calcular duración
     const formatDuration = (startedAt: string, closedAt: string | null): string => {
       if (!closedAt) return 'En curso';
-      
+
       try {
         const start = new Date(startedAt);
         const end = new Date(closedAt);
@@ -6072,7 +6103,7 @@ export async function exportSessionsToExcelClient(
         const diffMins = Math.floor(diffMs / 60000);
         const hours = Math.floor(diffMins / 60);
         const mins = diffMins % 60;
-        
+
         if (hours > 0) {
           return `${hours}h ${mins}m`;
         }
@@ -6141,7 +6172,7 @@ export async function exportSessionsToExcelClient(
         `SELECT name FROM branches WHERE id = ? LIMIT 1`,
         [branchId]
       );
-      
+
       if (branch?.name) {
         // Limpiar el nombre de la sucursal para usarlo en el nombre del archivo
         const branchName = branch.name.replace(/[^a-z0-9]/gi, '_').toLowerCase();
